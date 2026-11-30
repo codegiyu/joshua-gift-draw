@@ -1,0 +1,101 @@
+import { createServerFn } from '@tanstack/react-start'
+import { z } from 'zod'
+import { pinSchema, slugSchema, wishlistSchema } from '#/lib/schemas'
+import { createRateLimiter } from '../auth/rate-limit'
+import {
+  clientIp,
+  currentMember,
+  endMemberSession,
+  startMemberSession,
+} from '../auth/session.server'
+import { verifyMemberPin } from '../services/auth.server'
+import {
+  getMemberView,
+  getPublicDrawInfo,
+  performPick,
+} from '../services/draw.server'
+import {
+  listPublicParticipants,
+  updateOwnWishlist,
+} from '../services/participants.server'
+import { memberMiddleware } from './middleware'
+import { toResult } from './result'
+
+// Per-IP cap on top of the per-member lockout, so one device can't cycle through members.
+const signInLimiter = createRateLimiter({ limit: 20, windowMs: 15 * 60 * 1000 })
+
+/** Signed-out landing data: who's playing, the countdown, and who (if anyone) is signed in. */
+export const getLandingData = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const [participants, draw, me] = await Promise.all([
+      listPublicParticipants(),
+      getPublicDrawInfo(),
+      currentMember(),
+    ])
+    return { participants, draw, me }
+  },
+)
+
+export const signInMember = createServerFn({ method: 'POST' })
+  .validator(z.object({ slug: slugSchema, pin: pinSchema }))
+  .handler(async ({ data }) => {
+    if (!signInLimiter.hit(clientIp()).allowed) {
+      return {
+        ok: false as const,
+        error: 'Too many tries. Take a short break and try again.',
+      }
+    }
+    const result = await verifyMemberPin(data.slug, data.pin)
+    if (result.ok) {
+      startMemberSession(result.participant.id, result.sessionVersion)
+      return { ok: true as const, participant: result.participant }
+    }
+    if (result.reason === 'locked') {
+      const minutes = Math.ceil(result.retryAfterMs / 60_000)
+      return {
+        ok: false as const,
+        error: `Too many wrong PINs. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}, or ask the organiser.`,
+      }
+    }
+    return { ok: false as const, error: "That PIN doesn't match. Try again." }
+  })
+
+export const signOutMember = createServerFn({ method: 'POST' }).handler(
+  async () => {
+    endMemberSession()
+    return { ok: true as const }
+  },
+)
+
+export const getMyView = createServerFn({ method: 'GET' })
+  .middleware([memberMiddleware])
+  .handler(async ({ context }) => getMemberView(context.member.id))
+
+const pickMessages = {
+  'draw-not-open': "The draw isn't open right now.",
+  'not-in-draw': "You're not part of this draw. Ask the organiser.",
+  'no-valid-recipient':
+    'Something is off with the draw. Please tell the organiser.',
+  busy: 'Lots of people are drawing at once. Give it another go.',
+} as const
+
+/** The giver id comes from the session, never from the request body. */
+export const drawMyGiftee = createServerFn({ method: 'POST' })
+  .middleware([memberMiddleware])
+  .handler(async ({ context }) => {
+    const outcome = await performPick(context.member.id)
+    return outcome.ok
+      ? {
+          ok: true as const,
+          giftee: outcome.giftee,
+          alreadyDrawn: outcome.alreadyDrawn,
+        }
+      : { ok: false as const, error: pickMessages[outcome.reason] }
+  })
+
+export const updateMyWishlist = createServerFn({ method: 'POST' })
+  .middleware([memberMiddleware])
+  .validator(z.object({ wishlist: wishlistSchema }))
+  .handler(async ({ context, data }) =>
+    toResult(() => updateOwnWishlist(context.member.id, data.wishlist)),
+  )
