@@ -9,7 +9,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'TanStack Start Starter' },
+      { title: 'The Joshua Family Gift Draw' },
+      // Private family app: keep names and photos out of search engines.
+      // Share previews (og:*) still work; those land in phase 7.
+      { name: 'robots', content: 'noindex, nofollow' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
@@ -18,7 +21,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-NG">
       <head>
         <HeadContent />
       </head>
