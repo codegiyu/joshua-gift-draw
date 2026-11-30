@@ -1,22 +1,26 @@
-import type { Collection, ObjectId } from 'mongodb'
+import type { Collection, Db, ObjectId } from 'mongodb'
 import { getDb } from './db.server'
+import type { DrawStatus } from './draw/status'
+import type { AuditAction } from '#/lib/audit-actions'
+
+export type { AuditAction, DrawStatus }
 
 export interface ParticipantDoc {
   _id: ObjectId
   name: string
-  /** URL-safe, unique. Used in routes and as a stable display key. */
+  /** URL-safe, unique. Sent by the sign-in form to identify the member. */
   slug: string
   imageUrl: string | null
   /** scrypt hash of the member's PIN, set by the admin. */
   pinHash: string
+  /** Bumped on PIN reset, which signs out every existing session for this member. */
+  sessionVersion: number
   wishlist: string
   failedPinAttempts: number
   lockedUntil: Date | null
   createdAt: Date
   updatedAt: Date
 }
-
-export type DrawStatus = 'setup' | 'open' | 'closed' | 'revealed'
 
 export interface AssignmentDoc {
   giverId: ObjectId
@@ -28,6 +32,8 @@ export interface AssignmentDoc {
 export interface DrawDoc {
   _id: typeof DRAW_ID
   status: DrawStatus
+  /** Snapshot taken when the draw opens; edits to the member list are blocked until reset. */
+  participantIds: Array<ObjectId>
   assignments: Array<AssignmentDoc>
   giftDayAt: Date | null
   revealedAt: Date | null
@@ -43,26 +49,6 @@ export type AuditActor =
   | { kind: 'participant'; participantId: ObjectId; name: string }
   | { kind: 'system' }
 
-export type AuditAction =
-  | 'admin.login'
-  | 'admin.login_failed'
-  | 'admin.logout'
-  | 'participant.login'
-  | 'participant.login_failed'
-  | 'participant.locked'
-  | 'participant.created'
-  | 'participant.updated'
-  | 'participant.deleted'
-  | 'participant.pin_reset'
-  | 'draw.opened'
-  | 'draw.closed'
-  | 'draw.reset'
-  | 'draw.picked'
-  | 'draw.revealed'
-  | 'draw.unrevealed'
-  | 'draw.matchups_viewed'
-  | 'draw.gift_day_set'
-
 /**
  * Append-only. `details` must never contain who drew whom: that would copy the
  * secret into a second place.
@@ -75,25 +61,24 @@ export interface AuditLogDoc {
   details: Record<string, string | number | boolean | null>
 }
 
-export async function collections(): Promise<{
+interface Collections {
   participants: Collection<ParticipantDoc>
   draws: Collection<DrawDoc>
   auditLog: Collection<AuditLogDoc>
-}> {
-  const db = await getDb()
-  return {
-    participants: db.collection<ParticipantDoc>('participants'),
-    draws: db.collection<DrawDoc>('draws'),
-    auditLog: db.collection<AuditLogDoc>('auditLog'),
-  }
 }
+
+const fromDb = (db: Db): Collections => ({
+  participants: db.collection<ParticipantDoc>('participants'),
+  draws: db.collection<DrawDoc>('draws'),
+  auditLog: db.collection<AuditLogDoc>('auditLog'),
+})
 
 let indexesReady: Promise<void> | undefined
 
-/** Idempotent; safe to call on every cold start. */
-export function ensureIndexes(): Promise<void> {
+/** Idempotent; runs once per process before the first query. */
+function ensureIndexes(db: Db): Promise<void> {
   indexesReady ??= (async () => {
-    const { participants, auditLog } = await collections()
+    const { participants, auditLog } = fromDb(db)
     await Promise.all([
       participants.createIndex({ slug: 1 }, { unique: true }),
       auditLog.createIndex({ at: -1 }),
@@ -104,4 +89,10 @@ export function ensureIndexes(): Promise<void> {
     throw error
   })
   return indexesReady
+}
+
+export async function collections(): Promise<Collections> {
+  const db = await getDb()
+  await ensureIndexes(db)
+  return fromDb(db)
 }
