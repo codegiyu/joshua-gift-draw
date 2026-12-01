@@ -8,6 +8,7 @@ import { useServerFn } from '@tanstack/react-start'
 import { useState } from 'react'
 import { AdminSignIn } from '#/components/admin/AdminSignIn'
 import { Button } from '#/components/ui/Button'
+import { pageTitle } from '#/lib/site'
 import {
   getAdminStatus,
   signOutAdmin,
@@ -18,7 +19,12 @@ export const Route = createFileRoute('/admin')({
   beforeLoad: async () => ({
     adminSignedIn: (await getAdminStatus()).signedIn,
   }),
-  head: () => ({ meta: [{ title: 'Backstage · Joshua Gift Draw' }] }),
+  head: () => ({
+    meta: [
+      { title: pageTitle('Admin') },
+      { name: 'theme-color', content: '#f3ebdf' },
+    ],
+  }),
   component: AdminLayout,
 })
 

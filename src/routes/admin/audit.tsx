@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { card } from '#/components/admin/shared'
 import { Button } from '#/components/ui/Button'
+import { pageTitle } from '#/lib/site'
 import { AUDIT_FILTERS, describeAudit } from '#/lib/audit-describe'
 import type { AuditFilter, AuditTone } from '#/lib/audit-describe'
 import { getAuditLog } from '#/server/functions/admin.functions'
@@ -26,7 +27,7 @@ export const Route = createFileRoute('/admin/audit')({
           data: { limit: PAGE, actions: AUDIT_FILTERS[deps.filter].actions },
         })
       : null,
-  head: () => ({ meta: [{ title: 'Audit log · Backstage' }] }),
+  head: () => ({ meta: [{ title: pageTitle('Audit log') }] }),
   component: AuditPage,
 })
 

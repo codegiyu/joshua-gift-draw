@@ -10,6 +10,7 @@ import { WishlistEditor } from '#/components/member/WishlistEditor'
 import type { Giftee, MyView } from '#/components/member/types'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
+import { pageTitle } from '#/lib/site'
 import { getMyView, signOutMember } from '#/server/functions/member.functions'
 
 export const Route = createFileRoute('/me')({
@@ -19,12 +20,17 @@ export const Route = createFileRoute('/me')({
     if (!view) throw redirect({ to: '/' })
     return view
   },
+  // Titles describe the stage, never a name: they linger in a shared phone's history.
   head: ({ loaderData }) => ({
     meta: [
       {
-        title: loaderData
-          ? `${loaderData.me.name} · Joshua Gift Draw`
-          : 'Joshua Gift Draw',
+        title: pageTitle(
+          loaderData?.status === 'revealed'
+            ? 'Gift Day Reveal'
+            : loaderData?.giftee
+              ? 'Your giftee'
+              : 'Draw your name',
+        ),
       },
     ],
   }),
