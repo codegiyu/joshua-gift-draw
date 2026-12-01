@@ -1,50 +1,63 @@
 /**
  * Fairy lights draped across the top of the sky. Pure SVG + CSS twinkle
  * (opacity only), so it costs nothing and stops for reduced motion.
+ *
+ * Drawn at a fixed size and centred, so wider screens show more bulbs instead
+ * of scaling them up (which used to push them out of the strip and clip them).
  */
-const BULBS = 11
+const WIDTH = 4000 // wider than any screen we expect
+const HEIGHT = 80
+const SPACING = 68
+const SWAG = 380 // one dip of the wire
 const COLORS = ['#ffb627', '#ff4f79', '#2ec4a6', '#fff6e3', '#8f7cff']
 
-export function StringLights() {
-  const width = 800
-  // Two shallow swags across the width.
-  const y = (x: number) =>
-    26 + 22 * Math.abs(Math.sin((x / width) * Math.PI * 2))
-  const wire = Array.from({ length: 61 }, (_, i) => {
-    const x = (i / 60) * width
-    return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y(x).toFixed(1)}`
-  }).join(' ')
+const wireY = (x: number) => 22 + 22 * Math.abs(Math.sin((x / SWAG) * Math.PI))
 
+const WIRE = Array.from({ length: WIDTH / 20 + 1 }, (_, i) => {
+  const x = i * 20
+  return `${i === 0 ? 'M' : 'L'}${x} ${wireY(x).toFixed(1)}`
+}).join(' ')
+
+const BULBS = Array.from({ length: Math.floor(WIDTH / SPACING) }, (_, i) => ({
+  x: (i + 0.5) * SPACING,
+  color: COLORS[i % COLORS.length],
+  duration: 2.2 + (i % 4) * 0.5,
+  delay: (i * 0.37) % 2,
+}))
+
+export function StringLights() {
   return (
-    <svg
+    <div
       aria-hidden
-      viewBox={`0 0 ${width} 90`}
-      preserveAspectRatio="xMidYMin slice"
-      className="pointer-events-none absolute inset-x-0 top-0 h-16 w-full sm:h-20"
+      data-string-lights
+      className="pointer-events-none absolute inset-x-0 top-0 h-20 overflow-hidden"
     >
-      <path
-        d={wire}
-        fill="none"
-        stroke="rgb(255 255 255 / 0.18)"
-        strokeWidth="1.5"
-      />
-      {Array.from({ length: BULBS }, (_, i) => {
-        const x = ((i + 0.5) / BULBS) * width
-        const color = COLORS[i % COLORS.length]
-        return (
-          <g key={i} transform={`translate(${x} ${y(x) + 6})`}>
-            <circle r="14" fill={color} opacity="0.18" />
+      <svg
+        width={WIDTH}
+        height={HEIGHT}
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className="absolute top-0 left-1/2 max-w-none -translate-x-1/2"
+      >
+        <path
+          d={WIRE}
+          fill="none"
+          stroke="rgb(255 255 255 / 0.18)"
+          strokeWidth="1.5"
+        />
+        {BULBS.map(({ x, color, duration, delay }) => (
+          <g key={x} transform={`translate(${x} ${wireY(x) + 6})`}>
+            <circle r="8" fill={color} opacity="0.18" />
             <ellipse
-              rx="5"
-              ry="7"
+              rx="4.5"
+              ry="6.5"
               fill={color}
               style={{
-                animation: `twinkle ${2.2 + (i % 4) * 0.5}s ease-in-out ${(i * 0.37) % 2}s infinite`,
+                animation: `twinkle ${duration}s ease-in-out ${delay}s infinite`,
               }}
             />
           </g>
-        )
-      })}
-    </svg>
+        ))}
+      </svg>
+    </div>
   )
 }
