@@ -1,4 +1,45 @@
 @import 'tailwindcss';
+/* Self-hosted: no third-party font requests from a private family app. */
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/instrument-sans/wght.css';
+
+/*
+ * Tokens come from a gift-wrapping table: tissue paper, card stock, kraft,
+ * ribbon red, gold twine, pine. One accent (ribbon); everything else is paper and ink.
+ */
+@theme {
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-tissue: #f3ebdf; /* page */
+  --color-card: #fffaf2; /* raised paper */
+  --color-well: #f1e8da; /* inputs, inset areas: darker than card */
+  --color-kraft: #d8bf9f;
+  --color-kraft-deep: #a8865f;
+
+  --color-ink: #2b2118;
+  --color-ink-soft: #5c4a3a;
+  --color-ink-faint: #8a7766;
+  --color-ink-ghost: #b8a796;
+
+  --color-ribbon: #b3261e; /* the one accent: primary actions */
+  --color-ribbon-deep: #8f1d17;
+  --color-twine: #b8892c; /* warnings, the wax seal */
+  --color-pine: #2f6b4f; /* done, drawn, success */
+  --color-wine: #7d1a2a; /* destructive */
+
+  --color-line: rgb(43 33 24 / 0.1);
+  --color-line-strong: rgb(43 33 24 / 0.18);
+
+  --shadow-paper:
+    0 0 0 1px rgb(43 33 24 / 0.06), 0 1px 2px -1px rgb(43 33 24 / 0.08),
+    0 3px 8px rgb(43 33 24 / 0.05);
+  --shadow-lift:
+    0 0 0 1px rgb(43 33 24 / 0.07), 0 2px 4px -1px rgb(43 33 24 / 0.1),
+    0 10px 24px -6px rgb(43 33 24 / 0.14);
+
+  --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+}
 
 * {
   box-sizing: border-box;
@@ -10,6 +51,45 @@ body,
   min-height: 100%;
 }
 
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
 body {
   margin: 0;
+  background: var(--color-tissue);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* In the base layer so component utilities (e.g. inputs' own focus ring) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ribbon);
+    outline-offset: 2px;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(43 33 24 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
