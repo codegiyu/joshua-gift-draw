@@ -20,12 +20,16 @@
     "test:int": "vitest run --project integration",
     "test:all": "vitest run",
     "seed:dev": "tsx --env-file=.env scripts/seed-dev.ts",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "icons": "tsx scripts/generate-icons.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@fontsource/instrument-sans": "^5.3.0",
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-router": "1.170.46",
@@ -38,6 +42,7 @@
     "nitro": "3.0.260610-beta",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "satori": "^0.64.2",
     "tailwindcss": "^4.1.18",
     "zod": "^4.6.7"
   },
