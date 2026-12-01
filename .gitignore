@@ -14,3 +14,7 @@ todos.json
 
 # Local suggested-commit log
 reports/
+
+# Playwright
+/test-results/
+/playwright-report/
