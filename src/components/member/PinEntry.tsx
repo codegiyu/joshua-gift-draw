@@ -1,9 +1,13 @@
 import { useServerFn } from '@tanstack/react-start'
+import { motion, useAnimate } from 'motion/react'
 import { useState } from 'react'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
+import { sfx } from '#/lib/sound'
 import { signInMember } from '#/server/functions/member.functions'
 import type { PublicParticipant } from './types'
+
+const MAX = 8
 
 export function PinEntry({
   participant,
@@ -18,30 +22,40 @@ export function PinEntry({
   const [pin, setPin] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [dotsRef, animate] = useAnimate()
+  const dots = Math.max(4, pin.length)
 
   return (
     <section aria-labelledby="pin-title" className="mx-auto w-full max-w-sm">
-      <Button variant="ghost" onClick={onBack}>
+      <Button variant="glass" onClick={onBack}>
         ‹ Not me
       </Button>
-      <div className="mt-4 rounded-2xl bg-card p-7 text-center shadow-lift">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+        className="mt-5 text-center"
+      >
         <div className="flex justify-center">
-          <Avatar
-            name={participant.name}
-            imageUrl={participant.imageUrl}
-            size={96}
-          />
+          <span className="rounded-full p-1 ring-2 ring-marigold">
+            <Avatar
+              name={participant.name}
+              imageUrl={participant.imageUrl}
+              size={112}
+              tone="party"
+            />
+          </span>
         </div>
         <h2
           id="pin-title"
-          className="mt-4 font-display text-[28px] font-semibold tracking-tight"
+          className="mt-5 font-play text-[36px] leading-none font-extrabold tracking-tight"
         >
           Hi, {participant.name}
         </h2>
-        <p className="mt-1 text-ink-soft">Enter your secret PIN.</p>
+        <p className="mt-2 text-moon-soft">Enter your secret PIN.</p>
 
         <form
-          className="mt-6"
+          className="mt-7"
           onSubmit={async (event) => {
             event.preventDefault()
             setBusy(true)
@@ -50,10 +64,17 @@ export function PinEntry({
               const result = await signIn({
                 data: { slug: participant.slug, pin },
               })
-              if (result.ok) onSignedIn()
-              else {
+              if (result.ok) {
+                sfx.pick()
+                onSignedIn()
+              } else {
                 setError(result.error)
                 setPin('')
+                void animate(
+                  dotsRef.current,
+                  { x: [0, -10, 10, -6, 6, 0] },
+                  { duration: 0.36 },
+                )
               }
             } catch {
               setError(
@@ -64,43 +85,57 @@ export function PinEntry({
             }
           }}
         >
-          <label htmlFor="pin" className="sr-only">
-            PIN
+          {/* The real input covers the dots, so taps open the number pad. */}
+          <label className="relative mx-auto block w-fit cursor-text rounded-xl focus-within:ring-2 focus-within:ring-marigold/60">
+            <span className="sr-only">PIN</span>
+            <div
+              ref={dotsRef}
+              className="flex justify-center gap-3 px-2 py-3"
+              aria-hidden
+            >
+              {Array.from({ length: dots }, (_, i) => (
+                <motion.span
+                  key={i}
+                  animate={{ scale: i < pin.length ? 1 : 0.7 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+                  className={`size-5 rounded-full ${i < pin.length ? 'bg-marigold' : 'border-2 border-moon-faint'}`}
+                />
+              ))}
+            </div>
+            <input
+              value={pin}
+              onChange={(event) => {
+                setError(null)
+                setPin(event.target.value.replace(/\D/g, '').slice(0, MAX))
+              }}
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus
+              aria-invalid={error ? true : undefined}
+              aria-describedby={error ? 'pin-error' : undefined}
+              className="absolute inset-0 h-full w-full cursor-text rounded-xl text-transparent caret-transparent opacity-0"
+            />
           </label>
-          <input
-            id="pin"
-            value={pin}
-            onChange={(event) =>
-              setPin(event.target.value.replace(/\D/g, '').slice(0, 8))
-            }
-            inputMode="numeric"
-            autoComplete="off"
-            autoFocus
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? 'pin-error' : undefined}
-            placeholder="••••"
-            className="h-16 w-full rounded-xl bg-well text-center font-display text-[32px] tracking-[0.5em] text-ink tabular-nums shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-ink-ghost focus:shadow-[inset_0_0_0_2px_var(--color-ribbon)] focus:outline-none"
-          />
           {error ? (
             <p
               id="pin-error"
               role="alert"
-              className="mt-3 text-[15px] text-wine"
+              className="mt-3 text-[15px] font-medium text-hibiscus"
             >
               {error}
             </p>
           ) : null}
           <Button
             type="submit"
-            variant="primary"
+            variant="gold"
             busy={busy}
             disabled={pin.length < 4}
-            className="mt-5 h-12 w-full text-base"
+            className="mt-6 h-13 w-full rounded-2xl text-[17px]"
           >
             Let me in
           </Button>
         </form>
-      </div>
+      </motion.div>
     </section>
   )
 }
