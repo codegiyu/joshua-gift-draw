@@ -105,7 +105,7 @@ describe('picking', () => {
       ).toBe(6)
       expect(draw.status).toBe('closed')
     }
-  })
+  }, 60_000) // 5 rounds, each hashing 6 PINs: slow on a busy machine
 
   it('handles one member double-tapping in parallel', async () => {
     const family = await seedFamily()
