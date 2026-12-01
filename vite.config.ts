@@ -7,6 +7,7 @@ import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { nitro } from 'nitro/vite'
 import { routeRules } from './security-headers.ts'
+import { devAppImages } from './dev-app-images.ts'
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
@@ -14,6 +15,7 @@ const config = defineConfig({
   optimizeDeps: { exclude: ['@resvg/resvg-js'] },
   plugins: [
     devtools(),
+    devAppImages(),
     nitro({
       rollupConfig: { external: [/^@sentry\//] },
       plugins: ['./src/server/plugins/validate-env.ts'],
