@@ -11,6 +11,8 @@ export interface SessionPayload {
   sub: string
   /** Session version; a mismatch with the server's current value revokes it. */
   ver: string
+  /** Members: when the PIN was last typed, seconds since epoch. */
+  pinAt?: number
   /** Expiry, seconds since epoch. */
   exp: number
 }
@@ -30,6 +32,7 @@ function isPayload(value: unknown): value is SessionPayload {
     (v.kind === 'member' || v.kind === 'admin') &&
     typeof v.sub === 'string' &&
     typeof v.ver === 'string' &&
+    (v.pinAt === undefined || typeof v.pinAt === 'number') &&
     typeof v.exp === 'number'
   )
 }
