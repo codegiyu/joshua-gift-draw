@@ -98,7 +98,7 @@ export function describeAudit(entry: Describable): {
       }
     case 'draw.reset':
       return {
-        text: `Draw reset (${String(d.clearedPicks ?? 0)} picks cleared)`,
+        text: `Draw reset (${String(d.clearedPicks ?? 0)} ${d.clearedPicks === 1 ? 'pick' : 'picks'} cleared)`,
         tone: 'alert',
       }
     case 'draw.picked':

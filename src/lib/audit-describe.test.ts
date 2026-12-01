@@ -24,6 +24,17 @@ describe('describeAudit', () => {
     ).toBe('Iya drew a slip')
   })
 
+  it('counts cleared picks with the right plural', () => {
+    const reset = (clearedPicks: number) =>
+      describeAudit({
+        action: 'draw.reset',
+        actor: { kind: 'admin', name: null },
+        details: { clearedPicks },
+      }).text
+    expect(reset(1)).toBe('Draw reset (1 pick cleared)')
+    expect(reset(6)).toBe('Draw reset (6 picks cleared)')
+  })
+
   it('flags peeks and failed sign-ins as alerts', () => {
     const tone = (action: 'draw.matchups_viewed' | 'admin.login_failed') =>
       describeAudit({
