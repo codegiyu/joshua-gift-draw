@@ -32,7 +32,8 @@ export const getLandingData = createServerFn({ method: 'GET' }).handler(
       getPublicDrawInfo(),
       currentMember(),
     ])
-    return { participants, draw, me }
+    // serverNow lets the countdown correct for a phone whose clock is wrong.
+    return { participants, draw, me, serverNow: new Date().toISOString() }
   },
 )
 
@@ -67,9 +68,19 @@ export const signOutMember = createServerFn({ method: 'POST' }).handler(
   },
 )
 
-export const getMyView = createServerFn({ method: 'GET' })
-  .middleware([memberMiddleware])
-  .handler(async ({ context }) => getMemberView(context.member.id))
+/**
+ * Null when signed out, rather than throwing through memberMiddleware: this
+ * runs in the /me loader during SSR, where the middleware's 401 status would
+ * stick to the page response and swallow the loader's redirect.
+ */
+export const getMyView = createServerFn({ method: 'GET' }).handler(async () => {
+  const member = await currentMember()
+  if (!member) return null
+  return {
+    ...(await getMemberView(member.id)),
+    serverNow: new Date().toISOString(),
+  }
+})
 
 const pickMessages = {
   'draw-not-open': "The draw isn't open right now.",
