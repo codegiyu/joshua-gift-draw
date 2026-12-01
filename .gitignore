@@ -15,6 +15,9 @@ todos.json
 # Local suggested-commit log
 reports/
 
+# Photos uploaded during local development
+/.uploads/
+
 # Playwright
 /test-results/
 /playwright-report/

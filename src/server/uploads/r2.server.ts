@@ -42,7 +42,7 @@ function r2(): R2Config | null {
   return config
 }
 
-export const uploadsEnabled = (): boolean => r2() !== null
+export const r2Configured = (): boolean => r2() !== null
 
 /** Stores a photo under a random key and returns its public URL. */
 export async function putImage(

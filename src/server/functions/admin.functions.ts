@@ -34,7 +34,11 @@ import {
   updateParticipant,
 } from '../services/participants.server'
 import { MAX_UPLOAD_BYTES, detectImageType } from '../uploads/image-check'
-import { deleteImage, putImage, uploadsEnabled } from '../uploads/r2.server'
+import {
+  deleteImage,
+  putImage,
+  uploadsEnabled,
+} from '../uploads/storage.server'
 import { adminMiddleware } from './middleware'
 import { toResult } from './result'
 

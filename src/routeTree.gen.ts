@@ -18,6 +18,7 @@ import { Route as AdminAuditRouteImport } from './routes/admin/audit'
 import { Route as AdminMatchupsRouteImport } from './routes/admin/matchups'
 import { Route as AdminMembersRouteImport } from './routes/admin/members'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as UploadsIdRouteImport } from './routes/uploads/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UploadsIdRoute = UploadsIdRouteImport.update({
+  id: '/uploads/$id',
+  path: '/uploads/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/admin/matchups': typeof AdminMatchupsRoute
   '/admin/members': typeof AdminMembersRoute
   '/api/health': typeof ApiHealthRoute
+  '/uploads/$id': typeof UploadsIdRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/admin/matchups': typeof AdminMatchupsRoute
   '/admin/members': typeof AdminMembersRoute
   '/api/health': typeof ApiHealthRoute
+  '/uploads/$id': typeof UploadsIdRoute
   '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/admin/matchups': typeof AdminMatchupsRoute
   '/admin/members': typeof AdminMembersRoute
   '/api/health': typeof ApiHealthRoute
+  '/uploads/$id': typeof UploadsIdRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/admin/matchups'
     | '/admin/members'
     | '/api/health'
+    | '/uploads/$id'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/admin/matchups'
     | '/admin/members'
     | '/api/health'
+    | '/uploads/$id'
     | '/admin'
   id:
     | '__root__'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/admin/matchups'
     | '/admin/members'
     | '/api/health'
+    | '/uploads/$id'
     | '/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -139,6 +151,7 @@ export interface RootRouteChildren {
   MeRoute: typeof MeRoute
   OgDotpngRoute: typeof OgDotpngRoute
   ApiHealthRoute: typeof ApiHealthRoute
+  UploadsIdRoute: typeof UploadsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/uploads/$id': {
+      id: '/uploads/$id'
+      path: '/uploads/$id'
+      fullPath: '/uploads/$id'
+      preLoaderRoute: typeof UploadsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -231,6 +251,7 @@ const rootRouteChildren: RootRouteChildren = {
   MeRoute: MeRoute,
   OgDotpngRoute: OgDotpngRoute,
   ApiHealthRoute: ApiHealthRoute,
+  UploadsIdRoute: UploadsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
