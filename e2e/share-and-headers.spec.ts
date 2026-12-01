@@ -34,6 +34,8 @@ test('icons, manifest and robots.txt are served', async ({ request }) => {
     '/icon-maskable-512.png',
     '/manifest.webmanifest',
     '/robots.txt',
+    '/avatars/female.svg',
+    '/avatars/male.svg',
   ]) {
     expect((await request.get(path)).status(), path).toBe(200)
   }

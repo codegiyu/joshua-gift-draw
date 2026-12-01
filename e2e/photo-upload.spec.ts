@@ -31,6 +31,12 @@ async function editFirstMember(page: Page) {
   await page.getByRole('button', { name: 'Edit' }).first().click()
 }
 
+/** Saves, then waits for the form to close: its preview is a picture too. */
+async function save(page: Page) {
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.locator('form')).toHaveCount(0)
+}
+
 /** Width, height and the colour at the left edge, centre and right edge. */
 const inspect = (page: Page, src: string) =>
   page.evaluate(async (url) => {
@@ -73,7 +79,7 @@ test('a photo is framed, uploaded on save, and deleted when removed', async ({
   await expect(cropper).toBeVisible()
   await cropper.getByRole('button', { name: 'Cancel' }).click()
   await expect(cropper).toBeHidden()
-  await expect(preview).toHaveCount(0)
+  await expect(preview).toHaveAttribute('src', '/avatars/female.svg')
 
   // Zoom in on the middle, so only the green band is inside the frame.
   await input.setInputFiles(photoFile())
@@ -85,7 +91,7 @@ test('a photo is framed, uploaded on save, and deleted when removed', async ({
   await expect(form.getByText('It uploads when you save.')).toBeVisible()
   expect(uploads, 'nothing is uploaded before Save').toHaveLength(0)
 
-  await page.getByRole('button', { name: 'Save changes' }).click()
+  await save(page)
   const saved = page.getByRole('main').locator('li img').first()
   await expect(saved).toHaveAttribute('src', /^\/uploads\/[0-9a-f-]{36}$/)
   expect(uploads).toHaveLength(1)
@@ -99,11 +105,34 @@ test('a photo is framed, uploaded on save, and deleted when removed', async ({
   // Removing the photo also deletes the stored file.
   await page.getByRole('button', { name: 'Edit' }).first().click()
   await page.getByRole('button', { name: 'Remove photo' }).click()
-  await page.getByRole('button', { name: 'Save changes' }).click()
-  await expect(saved).toHaveCount(0)
+  await save(page)
+  await expect(saved).toHaveAttribute('src', '/avatars/female.svg')
   await expect
     .poll(async () => (await page.request.get(url)).status())
     .toBe(404)
+})
+
+test('without a photo, the picture follows the chosen gender', async ({
+  page,
+}) => {
+  await editFirstMember(page)
+  const preview = page.locator('form img')
+  await expect(page.getByRole('radio', { name: 'Female' })).toBeChecked()
+
+  await page.getByText('Male', { exact: true }).click()
+  await expect(preview).toHaveAttribute('src', '/avatars/male.svg')
+  await save(page)
+  const saved = page.getByRole('main').locator('li img').first()
+  await expect(saved).toHaveAttribute('src', '/avatars/male.svg')
+
+  // Put it back: later specs share this seeded family.
+  await page.getByRole('button', { name: 'Edit' }).first().click()
+  await expect(
+    page.getByRole('radio', { name: 'Male', exact: true }),
+  ).toBeChecked()
+  await page.getByText('Female', { exact: true }).click()
+  await save(page)
+  await expect(saved).toHaveAttribute('src', '/avatars/female.svg')
 })
 
 test('the default framing keeps the centre square, and bad files are refused', async ({
@@ -122,7 +151,9 @@ test('the default framing keeps the centre square, and bad files are refused', a
   await input.setInputFiles(photoFile())
   const cropper = page.getByRole('dialog', { name: 'Frame the photo' })
   await cropper.getByRole('button', { name: 'Use photo' }).click()
-  const src = await page.locator('form img').getAttribute('src')
+  const preview = page.locator('form img')
+  await expect(preview).toHaveAttribute('src', /^blob:/)
+  const src = await preview.getAttribute('src')
   // The 600px centre of a 900px-wide photo: a sliver of red and of blue.
   expect(await inspect(page, src ?? '')).toEqual({
     width: 512,
