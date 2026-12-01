@@ -2,6 +2,7 @@
 /* Self-hosted: no third-party font requests from a private family app. */
 @import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/bricolage-grotesque/index.css';
 
 /*
  * Tokens come from a gift-wrapping table: tissue paper, card stock, kraft,
@@ -39,6 +40,39 @@
     0 10px 24px -6px rgb(43 33 24 / 0.14);
 
   --ease-out-soft: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /*
+   * Member side: a family game night after dark. Indigo sky, fairy lights,
+   * cream paper slips; marigold for actions, hibiscus for celebration.
+   */
+  --font-play:
+    'Bricolage Grotesque Variable', ui-rounded, system-ui, sans-serif;
+  --color-night: #1b1440;
+  --color-night-2: #251c55;
+  --color-night-3: #34287a;
+  --color-moon: #f1ecff; /* text on night */
+  --color-moon-soft: #b8afe3;
+  --color-moon-faint: #8479bd;
+  --color-paper: #fff6e3;
+  --color-paper-shade: #f2e2c4;
+  --color-marigold: #ffb627;
+  --color-marigold-deep: #e89a00;
+  --color-hibiscus: #ff4f79;
+  --color-leaf: #2ec4a6;
+
+  --shadow-slip:
+    0 1px 0 rgb(255 255 255 / 0.6) inset, 0 2px 0 rgb(0 0 0 / 0.08),
+    0 12px 24px -8px rgb(10 6 30 / 0.55);
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 * {
@@ -90,6 +124,8 @@ dialog::backdrop {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    /* Without this, infinite animations repeat every frame and strobe. */
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

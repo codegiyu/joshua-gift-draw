@@ -1,8 +1,12 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold' | 'glass'
 
 const variants: Record<Variant, string> = {
+  // Member side (on the night sky).
+  gold: 'bg-marigold text-night shadow-[0_2px_0_var(--color-marigold-deep),0_10px_24px_-8px_rgb(255_182_39/0.6)] hover:bg-[#ffc24d] disabled:bg-moon-faint disabled:text-night-2 disabled:shadow-none',
+  glass:
+    'bg-white/8 text-moon shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] hover:bg-white/14 disabled:text-moon-faint',
   primary:
     'bg-ribbon text-card shadow-paper hover:bg-ribbon-deep disabled:bg-ink-ghost',
   secondary:
