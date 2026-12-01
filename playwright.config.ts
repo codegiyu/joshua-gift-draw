@@ -14,6 +14,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     ...devices['Pixel 7'], // the family will mostly use phones
     trace: 'retain-on-failure',
+    // Exercises the reduced-motion path (no shuffle, instant reveal) and keeps runs fast.
+    reducedMotion: 'reduce',
   },
   webServer: {
     command: 'npx tsx scripts/e2e-serve.ts',
