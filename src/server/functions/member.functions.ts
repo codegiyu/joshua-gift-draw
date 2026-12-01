@@ -76,8 +76,15 @@ export const signOutMember = createServerFn({ method: 'POST' }).handler(
 export const getMyView = createServerFn({ method: 'GET' }).handler(async () => {
   const member = await currentMember()
   if (!member) return null
+  const [view, everyone] = await Promise.all([
+    getMemberView(member.id),
+    listPublicParticipants(),
+  ])
   return {
-    ...(await getMemberView(member.id)),
+    ...view,
+    // Names written on the slips: everyone but me. The same set no matter who
+    // has drawn whom, so it reveals nothing about the draw.
+    players: everyone.filter((p) => p.id !== member.id),
     serverNow: new Date().toISOString(),
   }
 })
