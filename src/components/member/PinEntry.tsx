@@ -39,7 +39,7 @@ export function PinEntry({
         <div className="flex justify-center">
           <span className="rounded-full p-1 ring-2 ring-marigold">
             <Avatar
-              name={participant.name}
+              gender={participant.gender}
               imageUrl={participant.imageUrl}
               size={112}
             />

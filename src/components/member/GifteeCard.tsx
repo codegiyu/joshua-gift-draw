@@ -70,7 +70,7 @@ export function GifteeCard({
           <motion.div {...pop(0.45)} className="mt-4 flex justify-center">
             <span className="rounded-full p-1.5 ring-4 ring-marigold">
               <Avatar
-                name={giftee.name}
+                gender={giftee.gender}
                 imageUrl={giftee.imageUrl}
                 size={136}
               />

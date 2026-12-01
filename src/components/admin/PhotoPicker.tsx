@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
 import { TextField } from '#/components/ui/Field'
+import type { Gender } from '#/lib/gender'
 import { PhotoCropper } from './PhotoCropper'
 import { rejectSourceFile, storedPhoto } from './photo-draft'
 import type { PhotoDraft } from './photo-draft'
@@ -12,12 +13,12 @@ import type { PhotoDraft } from './photo-draft'
  * photo storage, it says so and offers an image link instead.
  */
 export function PhotoPicker({
-  name,
+  gender,
   value,
   onChange,
   uploadsEnabled,
 }: {
-  name: string
+  gender: Gender
   value: PhotoDraft
   onChange: (draft: PhotoDraft) => void
   uploadsEnabled: boolean
@@ -84,7 +85,7 @@ export function PhotoPicker({
           dragging ? 'border-marigold bg-marigold/10' : 'border-white/20'
         }`}
       >
-        <Avatar name={name || '?'} imageUrl={shown} size={88} />
+        <Avatar gender={gender} imageUrl={shown} size={88} />
         <div className="min-w-0 sm:flex-1">
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             <Button onClick={() => inputRef.current?.click()}>

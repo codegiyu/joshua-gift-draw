@@ -36,7 +36,11 @@ export function MatchupsPanel({ drawn }: { drawn: number }) {
                 key={giver.id}
                 className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
               >
-                <Avatar name={giver.name} imageUrl={giver.imageUrl} size={32} />
+                <Avatar
+                  gender={giver.gender}
+                  imageUrl={giver.imageUrl}
+                  size={32}
+                />
                 <span className="min-w-0 flex-1 truncate text-[15px] font-medium">
                   {giver.name}
                 </span>
@@ -47,7 +51,7 @@ export function MatchupsPanel({ drawn }: { drawn: number }) {
                   {recipient.name}
                 </span>
                 <Avatar
-                  name={recipient.name}
+                  gender={recipient.gender}
                   imageUrl={recipient.imageUrl}
                   size={32}
                 />

@@ -55,7 +55,7 @@ export function GifterReveal({ gifter }: { gifter: PublicParticipant | null }) {
               >
                 <span className="inline-block rounded-full p-1.5 ring-4 ring-hibiscus">
                   <Avatar
-                    name={gifter.name}
+                    gender={gifter.gender}
                     imageUrl={gifter.imageUrl}
                     size={136}
                   />

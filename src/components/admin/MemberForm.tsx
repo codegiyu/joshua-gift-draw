@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react'
 import { Button } from '#/components/ui/Button'
 import { FormMessage, TextAreaField, TextField } from '#/components/ui/Field'
 import { uploadParticipantPhoto } from '#/server/functions/admin.functions'
+import { DEFAULT_GENDER } from '#/lib/gender'
+import type { Gender } from '#/lib/gender'
+import { GenderField } from './GenderField'
 import { PhotoPicker } from './PhotoPicker'
 import { storedPhoto } from './photo-draft'
 import type { AdminMember } from './shared'
@@ -10,6 +13,7 @@ import type { AdminMember } from './shared'
 export interface MemberFormValues {
   name: string
   imageUrl: string | null
+  gender: Gender
   wishlist: string
   pin: string
 }
@@ -32,6 +36,7 @@ export function MemberForm({
 }) {
   const upload = useServerFn(uploadParticipantPhoto)
   const [name, setName] = useState(member?.name ?? '')
+  const [gender, setGender] = useState<Gender>(member?.gender ?? DEFAULT_GENDER)
   const [photo, setPhoto] = useState(() =>
     storedPhoto(member?.imageUrl ?? null),
   )
@@ -87,6 +92,7 @@ export function MemberForm({
         onSubmit({
           name: name.trim(),
           imageUrl: resolved.url,
+          gender,
           wishlist: wishlist.trim(),
           pin,
         })
@@ -100,8 +106,9 @@ export function MemberForm({
         required
         autoFocus={isNew}
       />
+      <GenderField value={gender} onChange={setGender} />
       <PhotoPicker
-        name={name}
+        gender={gender}
         value={photo}
         onChange={(next) => {
           setUploadError(null)

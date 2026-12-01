@@ -108,10 +108,16 @@ export function MembersPanel({
                   busy={pending === 'edit'}
                   error={error}
                   onCancel={() => setModeFresh({ kind: 'idle' })}
-                  onSubmit={async ({ name, imageUrl, wishlist }) => {
+                  onSubmit={async ({ name, imageUrl, gender, wishlist }) => {
                     const result = await run('edit', () =>
                       edit({
-                        data: { id: member.id, name, imageUrl, wishlist },
+                        data: {
+                          id: member.id,
+                          name,
+                          imageUrl,
+                          gender,
+                          wishlist,
+                        },
                       }),
                     )
                     if (result?.ok) setModeFresh({ kind: 'idle' })
@@ -121,7 +127,7 @@ export function MembersPanel({
                 <>
                   <div className="flex items-center gap-3.5">
                     <Avatar
-                      name={member.name}
+                      gender={member.gender}
                       imageUrl={member.imageUrl}
                       size={48}
                     />
