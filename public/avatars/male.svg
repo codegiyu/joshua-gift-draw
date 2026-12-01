@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Unknown person (male): short cropped hair and broad shoulders around a blank face. -->
+  <rect width="96" height="96" fill="#c3bbea"/>
+  <path d="M10 96c1-17 15-25 29-27l9 6 9-6c14 2 28 10 29 27z" fill="#34287a"/>
+  <g fill="#f1ecff">
+    <path d="M48 24c-10.500 0-17 8-17 20s7.500 22 17 22 17-10 17-22-6.500-20-17-20z"/>
+    <path d="M41 61h14v10l-7 5-7-5z"/>
+    <circle cx="31.500" cy="47" r="3.500"/>
+    <circle cx="64.500" cy="47" r="3.500"/>
+  </g>
+  <path d="M30.500 43C29 29 36 21 49 21c12 0 18.500 8 16.500 22-2-6-3-9-5-11-9 3-20 3-25.500 0-2.500 2.500-3.500 6-4.500 11z" fill="#34287a"/>
+</svg>
