@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { useServerFn } from '@tanstack/react-start'
+import { useEffect, useState } from 'react'
 import { Button } from '#/components/ui/Button'
 import { FormMessage, TextAreaField, TextField } from '#/components/ui/Field'
+import { uploadParticipantPhoto } from '#/server/functions/admin.functions'
 import { PhotoPicker } from './PhotoPicker'
+import { storedPhoto } from './photo-draft'
 import type { AdminMember } from './shared'
 
 export interface MemberFormValues {
@@ -27,22 +30,63 @@ export function MemberForm({
   onSubmit: (values: MemberFormValues) => void
   onCancel: () => void
 }) {
+  const upload = useServerFn(uploadParticipantPhoto)
   const [name, setName] = useState(member?.name ?? '')
-  const [imageUrl, setImageUrl] = useState<string | null>(
-    member?.imageUrl ?? null,
+  const [photo, setPhoto] = useState(() =>
+    storedPhoto(member?.imageUrl ?? null),
   )
   const [wishlist, setWishlist] = useState(member?.wishlist ?? '')
   const [pin, setPin] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const isNew = !member
+
+  // Free each preview once it's replaced or the form closes.
+  const previewUrl = photo.pending?.previewUrl
+  useEffect(() => {
+    if (!previewUrl) return
+    return () => URL.revokeObjectURL(previewUrl)
+  }, [previewUrl])
+
+  /** The URL to save, uploading the cropped photo first if there is one. */
+  async function resolvePhoto(): Promise<{ url: string | null } | null> {
+    if (!photo.pending) return { url: photo.url }
+    setUploading(true)
+    setUploadError(null)
+    try {
+      const form = new FormData()
+      const { blob } = photo.pending
+      form.append('photo', new File([blob], 'photo', { type: blob.type }))
+      const result = await upload({ data: form })
+      if (!result.ok) {
+        setUploadError(result.error)
+        return null
+      }
+      // Remembered, so a retry after a failed save doesn't upload twice.
+      setPhoto(storedPhoto(result.url))
+      return { url: result.url }
+    } catch {
+      setUploadError(
+        'The photo didn’t upload. Check your connection and try again.',
+      )
+      return null
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const problem = uploadError ?? error
 
   return (
     <form
-      className="space-y-4"
-      onSubmit={(event) => {
+      className="space-y-5"
+      onSubmit={async (event) => {
         event.preventDefault()
+        const resolved = await resolvePhoto()
+        if (!resolved) return
         onSubmit({
           name: name.trim(),
-          imageUrl,
+          imageUrl: resolved.url,
           wishlist: wishlist.trim(),
           pin,
         })
@@ -58,8 +102,11 @@ export function MemberForm({
       />
       <PhotoPicker
         name={name}
-        value={imageUrl}
-        onChange={setImageUrl}
+        value={photo}
+        onChange={(next) => {
+          setUploadError(null)
+          setPhoto(next)
+        }}
         uploadsEnabled={uploadsEnabled}
       />
       {isNew ? (
@@ -83,13 +130,13 @@ export function MemberForm({
         onChange={(event) => setWishlist(event.target.value)}
         maxLength={500}
       />
-      {error ? <FormMessage tone="error">{error}</FormMessage> : null}
+      {problem ? <FormMessage tone="error">{problem}</FormMessage> : null}
       <div className="flex justify-end gap-2">
         <Button variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="submit" variant="primary" busy={busy}>
-          {isNew ? 'Add member' : 'Save changes'}
+        <Button type="submit" variant="primary" busy={busy || uploading}>
+          {uploading ? 'Uploading…' : isNew ? 'Add member' : 'Save changes'}
         </Button>
       </div>
     </form>

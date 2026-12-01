@@ -41,6 +41,7 @@
     "nitro": "3.0.260610-beta",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "react-easy-crop": "^6.2.5",
     "satori": "^0.64.2",
     "tailwindcss": "^4.1.18",
     "zod": "^4.6.7"

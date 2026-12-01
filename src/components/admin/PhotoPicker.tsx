@@ -1,15 +1,15 @@
-import { useServerFn } from '@tanstack/react-start'
 import { useId, useRef, useState } from 'react'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
 import { TextField } from '#/components/ui/Field'
-import { resizeToSquare } from '#/lib/resize-image'
-import { uploadParticipantPhoto } from '#/server/functions/admin.functions'
+import { PhotoCropper } from './PhotoCropper'
+import { rejectSourceFile, storedPhoto } from './photo-draft'
+import type { PhotoDraft } from './photo-draft'
 
 /**
- * With R2 configured: pick a photo, it's cropped/resized in the browser and
- * uploaded, and the resulting URL goes back to the form. Without R2: paste an
- * https image URL instead.
+ * Choose or drop a photo, frame it in the cropper, and preview the result.
+ * Nothing is uploaded here: the form uploads on Save. If the server has no
+ * photo storage, it says so and offers an image link instead.
  */
 export function PhotoPicker({
   name,
@@ -18,79 +18,138 @@ export function PhotoPicker({
   uploadsEnabled,
 }: {
   name: string
-  value: string | null
-  onChange: (url: string | null) => void
+  value: PhotoDraft
+  onChange: (draft: PhotoDraft) => void
   uploadsEnabled: boolean
 }) {
-  const upload = useServerFn(uploadParticipantPhoto)
   const inputRef = useRef<HTMLInputElement>(null)
-  const id = useId()
-  const [busy, setBusy] = useState(false)
+  const labelId = useId()
+  const [cropping, setCropping] = useState<File | null>(null)
+  const [dragging, setDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   if (!uploadsEnabled) {
     return (
-      <TextField
-        label="Photo URL"
-        hint="Uploads switch on once R2 is set up"
-        type="url"
-        placeholder="https://…"
-        value={value ?? ''}
-        onChange={(event) => onChange(event.target.value.trim() || null)}
-      />
+      <div>
+        <p className="mb-3 rounded-xl bg-marigold/12 p-3 text-sm text-moon">
+          Photo uploads are off because this server has no photo storage. Add
+          all five <code className="text-marigold">R2_*</code> settings and
+          redeploy. Until then you can paste an image link.
+        </p>
+        <TextField
+          label="Photo link"
+          type="url"
+          placeholder="https://…"
+          value={value.url ?? ''}
+          onChange={(event) =>
+            onChange(storedPhoto(event.target.value.trim() || null))
+          }
+        />
+      </div>
     )
+  }
+
+  const shown = value.pending?.previewUrl ?? value.url
+
+  function choose(file: File | undefined) {
+    if (!file) return
+    const problem = rejectSourceFile(file)
+    setError(problem)
+    if (!problem) setCropping(file)
   }
 
   return (
     <div>
-      <span id={id} className="mb-1.5 block text-sm font-medium text-moon">
+      <span id={labelId} className="mb-1.5 block text-sm font-medium">
         Photo
       </span>
       <div
         role="group"
-        aria-labelledby={id}
-        className="flex flex-wrap items-center gap-3"
+        aria-labelledby={labelId}
+        onDragOver={(event) => {
+          event.preventDefault()
+          setDragging(true)
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+            setDragging(false)
+          }
+        }}
+        onDrop={(event) => {
+          event.preventDefault()
+          setDragging(false)
+          choose(event.dataTransfer.files[0])
+        }}
+        className={`flex flex-col items-center gap-3 rounded-2xl text-center sm:flex-row sm:gap-4 sm:text-left border border-dashed p-4 transition-colors ${
+          dragging ? 'border-marigold bg-marigold/10' : 'border-white/20'
+        }`}
       >
-        <Avatar name={name || '?'} imageUrl={value} size={56} />
+        <Avatar name={name || '?'} imageUrl={shown} size={88} />
+        <div className="min-w-0 sm:flex-1">
+          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+            <Button onClick={() => inputRef.current?.click()}>
+              {shown ? 'Change photo' : 'Upload photo'}
+            </Button>
+            {value.pending ? (
+              <Button
+                variant="ghost"
+                onClick={() => setCropping(value.pending?.source ?? null)}
+              >
+                Adjust crop
+              </Button>
+            ) : null}
+            {shown ? (
+              <Button
+                variant="ghost"
+                onClick={() => onChange(storedPhoto(null))}
+              >
+                Remove photo
+              </Button>
+            ) : null}
+          </div>
+          <p className="mt-2 text-[13px] text-moon-faint">
+            {value.pending
+              ? 'Ready. It uploads when you save.'
+              : 'JPG, PNG or WebP. You can also drop a photo here.'}
+          </p>
+        </div>
         <input
           ref={inputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic"
+          // No HEIC here, so iPhones hand over a JPEG that every browser can open.
+          accept="image/jpeg,image/png,image/webp"
+          aria-label="Photo file"
+          tabIndex={-1}
           className="sr-only"
-          onChange={async (event) => {
-            const file = event.target.files?.[0]
+          onChange={(event) => {
+            choose(event.target.files?.[0])
+            // Lets the same file be chosen again.
             event.target.value = ''
-            if (!file) return
-            setBusy(true)
-            setError(null)
-            try {
-              const blob = await resizeToSquare(file)
-              const form = new FormData()
-              form.append(
-                'photo',
-                new File([blob], 'photo', { type: blob.type }),
-              )
-              const result = await upload({ data: form })
-              if (result.ok) onChange(result.url)
-              else setError(result.error)
-            } catch {
-              setError('Couldn’t read that photo. Try a JPG or PNG.')
-            } finally {
-              setBusy(false)
-            }
           }}
         />
-        <Button busy={busy} onClick={() => inputRef.current?.click()}>
-          {value ? 'Change photo' : 'Add photo'}
-        </Button>
-        {value && !busy ? (
-          <Button variant="ghost" onClick={() => onChange(null)}>
-            Remove
-          </Button>
-        ) : null}
       </div>
       {error ? (
-        <p className="mt-1.5 text-[13px] text-hibiscus-soft">{error}</p>
+        <p role="alert" className="mt-1.5 text-[13px] text-hibiscus-soft">
+          {error}
+        </p>
+      ) : null}
+
+      {cropping ? (
+        <PhotoCropper
+          file={cropping}
+          onCancel={() => setCropping(null)}
+          onCropped={(blob) => {
+            onChange({
+              url: value.url,
+              pending: {
+                source: cropping,
+                blob,
+                previewUrl: URL.createObjectURL(blob),
+              },
+            })
+            setCropping(null)
+          }}
+        />
       ) : null}
     </div>
   )
