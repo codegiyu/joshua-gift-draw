@@ -2,6 +2,7 @@ import type { Collection, Db, ObjectId } from 'mongodb'
 import { getDb } from './db.server'
 import type { DrawStatus } from './draw/status'
 import type { AuditAction } from '#/lib/audit-actions'
+import type { Gender } from '#/lib/gender'
 
 export type { AuditAction, DrawStatus }
 
@@ -11,6 +12,8 @@ export interface ParticipantDoc {
   /** URL-safe, unique. Sent by the sign-in form to identify the member. */
   slug: string
   imageUrl: string | null
+  /** Absent on members saved before genders existed; see DEFAULT_GENDER. */
+  gender?: Gender
   /** scrypt hash of the member's PIN, set by the admin. */
   pinHash: string
   /** Bumped on PIN reset, which signs out every existing session for this member. */

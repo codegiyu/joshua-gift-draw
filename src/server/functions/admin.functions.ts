@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import {
+  genderSchema,
   imageUrlSchema,
   nameSchema,
   objectIdSchema,
@@ -116,6 +117,7 @@ export const getAuditLog = createServerFn({ method: 'GET' })
 const participantFields = z.object({
   name: nameSchema,
   imageUrl: imageUrlSchema,
+  gender: genderSchema,
   wishlist: wishlistSchema,
 })
 

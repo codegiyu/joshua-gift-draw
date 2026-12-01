@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { GENDERS } from './gender'
 
 /** Shared by forms (client) and server functions (server). */
 
@@ -7,6 +8,8 @@ export const nameSchema = z
   .trim()
   .min(1, 'Name is required')
   .max(40, 'Keep it under 40 characters')
+
+export const genderSchema = z.enum(GENDERS)
 
 export const pinSchema = z.string().regex(/^\d{4,8}$/, 'PIN must be 4–8 digits')
 

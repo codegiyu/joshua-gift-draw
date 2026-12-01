@@ -19,7 +19,13 @@ if (env.NODE_ENV === 'production') {
 
 const existing = new Set((await listPublicParticipants()).map((p) => p.name))
 for (const name of FAMILY.filter((n) => !existing.has(n))) {
-  await createParticipant({ name, pin: '1234', imageUrl: null, wishlist: '' })
+  await createParticipant({
+    name,
+    pin: '1234',
+    imageUrl: null,
+    gender: 'female',
+    wishlist: '',
+  })
   console.log(`Added ${name}`)
 }
 console.log(

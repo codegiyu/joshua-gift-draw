@@ -70,6 +70,7 @@ for (const name of ['Nawe', 'Mummy', 'Peace', 'Onyinye', 'Chinenye', 'Iya']) {
     name,
     pin: '1234',
     imageUrl: null,
+    gender: 'female',
     wishlist: `${name} likes surprises`,
   })
 }

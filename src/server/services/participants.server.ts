@@ -1,4 +1,6 @@
 import { MongoServerError, ObjectId } from 'mongodb'
+import { DEFAULT_GENDER } from '#/lib/gender'
+import type { Gender } from '#/lib/gender'
 import { collections, DRAW_ID } from '../models.server'
 import type { ParticipantDoc } from '../models.server'
 import { hashSecret } from '../password.server'
@@ -11,6 +13,7 @@ export interface PublicParticipant {
   name: string
   slug: string
   imageUrl: string | null
+  gender: Gender
 }
 
 export interface AdminParticipant extends PublicParticipant {
@@ -23,6 +26,7 @@ export const toPublic = (doc: ParticipantDoc): PublicParticipant => ({
   name: doc.name,
   slug: doc.slug,
   imageUrl: doc.imageUrl,
+  gender: doc.gender ?? DEFAULT_GENDER,
 })
 
 const toAdmin = (doc: ParticipantDoc, now: Date): AdminParticipant => ({
@@ -84,6 +88,7 @@ export async function createParticipant(input: {
   name: string
   pin: string
   imageUrl: string | null
+  gender: Gender
   wishlist: string
 }): Promise<PublicParticipant> {
   await assertMemberListEditable()
@@ -94,6 +99,7 @@ export async function createParticipant(input: {
     name: input.name,
     slug: slugify(input.name),
     imageUrl: input.imageUrl,
+    gender: input.gender,
     pinHash: await hashSecret(input.pin),
     sessionVersion: 0,
     wishlist: input.wishlist,
@@ -121,7 +127,12 @@ export async function createParticipant(input: {
 
 export async function updateParticipant(
   id: string,
-  input: { name: string; imageUrl: string | null; wishlist: string },
+  input: {
+    name: string
+    imageUrl: string | null
+    gender: Gender
+    wishlist: string
+  },
 ): Promise<{
   participant: PublicParticipant
   /** The photo this edit replaced, so the caller can delete it from storage. */
@@ -137,6 +148,7 @@ export async function updateParticipant(
           name: input.name,
           slug: slugify(input.name),
           imageUrl: input.imageUrl,
+          gender: input.gender,
           wishlist: input.wishlist,
           updatedAt: new Date(),
         },
@@ -158,6 +170,7 @@ export async function updateParticipant(
     name: input.name,
     slug: slugify(input.name),
     imageUrl: input.imageUrl,
+    gender: input.gender,
     wishlist: input.wishlist,
   }
   await recordAudit({ kind: 'admin' }, 'participant.updated', {

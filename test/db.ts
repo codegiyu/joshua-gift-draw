@@ -25,6 +25,7 @@ export async function seedFamily(
         name,
         pin: '1234',
         imageUrl: null,
+        gender: 'female',
         wishlist: `${name}'s list`,
       }),
     )
