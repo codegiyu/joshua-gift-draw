@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A folded paper slip tied with a gold ribbon. Shapes are chunky so it survives 16px. -->
+  <rect width="64" height="64" rx="14" fill="#d6335c"/>
+  <g transform="rotate(-8 32 36)">
+    <rect x="12" y="19" width="40" height="34" rx="4" fill="#fff6e3"/>
+    <path d="M12 36h40v13a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z" fill="#f2e2c4"/>
+    <rect x="28" y="19" width="8" height="34" fill="#ffb627"/>
+    <path d="M31 19c-3-10-17-10-15-3 1 4 9 4 15 3z" fill="#ffb627"/>
+    <path d="M33 19c3-10 17-10 15-3-1 4-9 4-15 3z" fill="#ffb627"/>
+    <circle cx="32" cy="19" r="5" fill="#e89a00"/>
+  </g>
+</svg>
