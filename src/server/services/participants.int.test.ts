@@ -65,10 +65,35 @@ describe('participants', () => {
         imageUrl: null,
         wishlist: 'Books',
       }),
-    ).resolves.toMatchObject({ name: 'Nawe' })
+    ).resolves.toMatchObject({ participant: { name: 'Nawe' } })
 
     await resetDraw()
-    await expect(deleteParticipant(nawe.id)).resolves.toBeUndefined()
+    await expect(deleteParticipant(nawe.id)).resolves.toEqual({
+      imageUrl: null,
+    })
+  })
+
+  it('reports the replaced photo so storage can be cleaned up', async () => {
+    const [peace] = await seedFamily(['Peace', 'Iya', 'Nawe'])
+    const fields = { name: 'Peace', wishlist: '' }
+    const first = await updateParticipant(peace.id, {
+      ...fields,
+      imageUrl: 'https://cdn.example.com/a.webp',
+    })
+    expect(first.replacedImageUrl).toBeNull()
+
+    const same = await updateParticipant(peace.id, {
+      ...fields,
+      imageUrl: 'https://cdn.example.com/a.webp',
+    })
+    expect(same.replacedImageUrl).toBeNull()
+
+    const swapped = await updateParticipant(peace.id, {
+      ...fields,
+      imageUrl: 'https://cdn.example.com/b.webp',
+    })
+    expect(swapped.replacedImageUrl).toBe('https://cdn.example.com/a.webp')
+    expect(swapped.participant.imageUrl).toBe('https://cdn.example.com/b.webp')
   })
 
   it('slugifies names with accents and spaces', () => {

@@ -122,11 +122,15 @@ export async function createParticipant(input: {
 export async function updateParticipant(
   id: string,
   input: { name: string; imageUrl: string | null; wishlist: string },
-): Promise<PublicParticipant> {
+): Promise<{
+  participant: PublicParticipant
+  /** The photo this edit replaced, so the caller can delete it from storage. */
+  replacedImageUrl: string | null
+}> {
   const { participants } = await collections()
-  let updated: ParticipantDoc | null
+  let before: ParticipantDoc | null
   try {
-    updated = await participants.findOneAndUpdate(
+    before = await participants.findOneAndUpdate(
       { _id: new ObjectId(id) },
       {
         $set: {
@@ -137,7 +141,7 @@ export async function updateParticipant(
           updatedAt: new Date(),
         },
       },
-      { returnDocument: 'after' },
+      { returnDocument: 'before' },
     )
   } catch (error) {
     if (isDuplicateKey(error)) {
@@ -148,14 +152,28 @@ export async function updateParticipant(
     }
     throw error
   }
-  if (!updated) throw new ServiceError('not-found', 'Member not found.')
+  if (!before) throw new ServiceError('not-found', 'Member not found.')
+  const updated: ParticipantDoc = {
+    ...before,
+    name: input.name,
+    slug: slugify(input.name),
+    imageUrl: input.imageUrl,
+    wishlist: input.wishlist,
+  }
   await recordAudit({ kind: 'admin' }, 'participant.updated', {
     name: updated.name,
   })
-  return toPublic(updated)
+  return {
+    participant: toPublic(updated),
+    replacedImageUrl:
+      before.imageUrl !== input.imageUrl ? before.imageUrl : null,
+  }
 }
 
-export async function deleteParticipant(id: string): Promise<void> {
+/** Returns the deleted member's photo URL so the caller can remove it from storage. */
+export async function deleteParticipant(
+  id: string,
+): Promise<{ imageUrl: string | null }> {
   await assertMemberListEditable()
   const { participants } = await collections()
   const deleted = await participants.findOneAndDelete({ _id: new ObjectId(id) })
@@ -163,6 +181,7 @@ export async function deleteParticipant(id: string): Promise<void> {
   await recordAudit({ kind: 'admin' }, 'participant.deleted', {
     name: deleted.name,
   })
+  return { imageUrl: deleted.imageUrl }
 }
 
 /** Sets a new PIN, clears any lockout and signs the member out everywhere. */
