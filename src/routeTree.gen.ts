@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as MeRouteImport } from './routes/me'
+import { Route as OgDotpngRouteImport } from './routes/og[.]png'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAuditRouteImport } from './routes/admin/audit'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -29,6 +30,11 @@ const AdminRoute = AdminRouteImport.update({
 const MeRoute = MeRouteImport.update({
   id: '/me',
   path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OgDotpngRoute = OgDotpngRouteImport.update({
+  id: '/og.png',
+  path: '/og.png',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/me': typeof MeRoute
+  '/og.png': typeof OgDotpngRoute
   '/admin/audit': typeof AdminAuditRoute
   '/api/health': typeof ApiHealthRoute
   '/admin/': typeof AdminIndexRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/me': typeof MeRoute
+  '/og.png': typeof OgDotpngRoute
   '/admin/audit': typeof AdminAuditRoute
   '/api/health': typeof ApiHealthRoute
   '/admin': typeof AdminIndexRoute
@@ -67,20 +75,29 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/me': typeof MeRoute
+  '/og.png': typeof OgDotpngRoute
   '/admin/audit': typeof AdminAuditRoute
   '/api/health': typeof ApiHealthRoute
   '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/me' | '/admin/audit' | '/api/health' | '/admin/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/me'
+    | '/og.png'
+    | '/admin/audit'
+    | '/api/health'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/me' | '/admin/audit' | '/api/health' | '/admin'
+  to: '/' | '/me' | '/og.png' | '/admin/audit' | '/api/health' | '/admin'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/me'
+    | '/og.png'
     | '/admin/audit'
     | '/api/health'
     | '/admin/'
@@ -90,6 +107,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   MeRoute: typeof MeRoute
+  OgDotpngRoute: typeof OgDotpngRoute
   ApiHealthRoute: typeof ApiHealthRoute
 }
 
@@ -114,6 +132,13 @@ declare module '@tanstack/react-router' {
       path: '/me'
       fullPath: '/me'
       preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/og.png': {
+      id: '/og.png'
+      path: '/og.png'
+      fullPath: '/og.png'
+      preLoaderRoute: typeof OgDotpngRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -156,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   MeRoute: MeRoute,
+  OgDotpngRoute: OgDotpngRoute,
   ApiHealthRoute: ApiHealthRoute,
 }
 export const routeTree = rootRouteImport
