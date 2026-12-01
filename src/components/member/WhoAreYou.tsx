@@ -56,12 +56,7 @@ export function WhoAreYou({
               className="group flex w-full flex-col items-center gap-3 rounded-3xl py-3 transition-transform duration-150 ease-(--ease-out-soft) active:scale-95"
             >
               <span className="rounded-full p-1 ring-2 ring-white/10 transition-[box-shadow,transform] duration-200 ease-(--ease-out-soft) group-hover:-translate-y-1 group-hover:ring-marigold group-focus-visible:ring-marigold">
-                <Avatar
-                  name={p.name}
-                  imageUrl={p.imageUrl}
-                  size={96}
-                  tone="party"
-                />
+                <Avatar name={p.name} imageUrl={p.imageUrl} size={96} />
               </span>
               <span className="font-play text-xl font-bold">{p.name}</span>
             </button>

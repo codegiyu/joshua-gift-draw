@@ -1,22 +1,19 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold' | 'glass'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
 const variants: Record<Variant, string> = {
-  // Member side (on the night sky).
-  gold: 'bg-marigold text-night shadow-[0_2px_0_var(--color-marigold-deep),0_10px_24px_-8px_rgb(255_182_39/0.6)] hover:bg-[#ffc24d] disabled:bg-moon-faint disabled:text-night-2 disabled:shadow-none',
-  glass:
-    'bg-white/8 text-moon shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] hover:bg-white/14 disabled:text-moon-faint',
   primary:
-    'bg-ribbon text-card shadow-paper hover:bg-ribbon-deep disabled:bg-ink-ghost',
+    'bg-marigold text-night shadow-[0_2px_0_var(--color-marigold-deep),0_10px_24px_-10px_rgb(255_182_39/0.6)] hover:bg-[#ffc24d] disabled:bg-night-3 disabled:text-moon-faint disabled:shadow-none',
   secondary:
-    'bg-card text-ink shadow-paper hover:bg-well disabled:text-ink-ghost',
-  ghost: 'text-ink-soft hover:bg-well hover:text-ink disabled:text-ink-ghost',
+    'bg-white/8 text-moon shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] hover:bg-white/14 disabled:text-moon-faint',
+  ghost:
+    'text-moon-soft hover:bg-white/8 hover:text-moon disabled:text-moon-faint',
   danger:
-    'bg-card text-wine shadow-paper hover:bg-wine hover:text-card disabled:text-ink-ghost',
+    'bg-hibiscus/12 text-hibiscus-soft shadow-[inset_0_0_0_1px_rgb(255_79_121/0.4)] hover:bg-hibiscus hover:text-night disabled:opacity-50',
 }
 
-/** 40px tall (44px hit area via padding on touch), 8px radius, 14/600. */
+/** 44px tall, a comfortable touch target. */
 export function Button({
   variant = 'secondary',
   busy = false,
@@ -34,7 +31,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-(--ease-out-soft) active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${className}`}
+      className={`inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-[background-color,color,transform] duration-150 ease-(--ease-out-soft) active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 ${variants[variant]} ${className}`}
       {...props}
     >
       {busy ? (

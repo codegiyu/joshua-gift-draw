@@ -53,18 +53,13 @@ function MemberHome() {
       <main>
         <header className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Avatar
-              name={view.me.name}
-              imageUrl={view.me.imageUrl}
-              size={44}
-              tone="party"
-            />
+            <Avatar name={view.me.name} imageUrl={view.me.imageUrl} size={44} />
             <p className="font-play text-[22px] leading-tight font-extrabold">
               Hi, {view.me.name}
             </p>
           </div>
           <Button
-            variant="glass"
+            variant="secondary"
             busy={leaving}
             onClick={async () => {
               setLeaving(true)

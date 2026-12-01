@@ -58,7 +58,6 @@ export function GifterReveal({ gifter }: { gifter: PublicParticipant | null }) {
                     name={gifter.name}
                     imageUrl={gifter.imageUrl}
                     size={136}
-                    tone="party"
                   />
                 </span>
                 <p className="mt-4 font-play text-[52px] leading-none font-extrabold tracking-[-0.03em]">
@@ -98,7 +97,7 @@ export function GifterReveal({ gifter }: { gifter: PublicParticipant | null }) {
                   <span className="absolute top-0 left-[calc(50%-2px)] size-7 rotate-[30deg] rounded-full border-[5px] border-marigold" />
                 </motion.div>
                 <Button
-                  variant="gold"
+                  variant="primary"
                   className="mt-7 h-13 rounded-2xl px-8 text-[17px]"
                   disabled={stage === 'drumroll'}
                   onClick={open}

@@ -73,7 +73,6 @@ export function GifteeCard({
                 name={giftee.name}
                 imageUrl={giftee.imageUrl}
                 size={136}
-                tone="party"
               />
             </span>
           </motion.div>

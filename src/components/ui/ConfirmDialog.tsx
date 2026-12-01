@@ -49,24 +49,24 @@ export function ConfirmDialog({
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl bg-card p-0 text-ink shadow-lift"
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl bg-night-2 p-0 text-moon shadow-panel"
     >
       <div className="p-6">
-        <h2 className="font-display text-xl font-semibold tracking-tight">
+        <h2 className="font-play text-2xl font-extrabold tracking-tight">
           {title}
         </h2>
-        <div className="mt-2 text-[15px] leading-relaxed text-ink-soft">
+        <div className="mt-2 text-[15px] leading-relaxed text-moon-soft">
           {children}
         </div>
         {requireText ? (
-          <label className="mt-4 block text-[13px] font-medium text-ink-soft">
-            Type <span className="font-semibold text-ink">{requireText}</span>{' '}
+          <label className="mt-4 block text-sm font-medium text-moon-soft">
+            Type <span className="font-semibold text-moon">{requireText}</span>{' '}
             to confirm
             <input
               autoFocus
               value={typed}
               onChange={(event) => setTyped(event.target.value)}
-              className="mt-1.5 h-11 w-full rounded-lg bg-well px-3 text-[15px] text-ink shadow-[inset_0_0_0_1px_var(--color-line)] focus:shadow-[inset_0_0_0_2px_var(--color-wine)] focus:outline-none"
+              className="mt-1.5 h-12 w-full rounded-xl bg-night px-3.5 text-[16px] text-moon shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] focus:shadow-[inset_0_0_0_2px_var(--color-hibiscus)] focus:outline-none"
             />
           </label>
         ) : null}

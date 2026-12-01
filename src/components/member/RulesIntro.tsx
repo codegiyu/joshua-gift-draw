@@ -211,7 +211,7 @@ export function RulesIntro({
     <section aria-labelledby="rules-title" className="mx-auto w-full max-w-md">
       <div className="relative overflow-hidden rounded-[28px] bg-night-2 px-6 pt-6 pb-7 text-center shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_30px_60px_-30px_rgb(0_0_0/0.6)]">
         <div className="flex justify-end">
-          <Button variant="glass" onClick={finish}>
+          <Button variant="secondary" onClick={finish}>
             Skip
           </Button>
         </div>
@@ -263,12 +263,12 @@ export function RulesIntro({
         </div>
         <div className="mt-6 flex justify-center gap-2">
           {index > 0 ? (
-            <Button variant="glass" onClick={() => go(index - 1)}>
+            <Button variant="secondary" onClick={() => go(index - 1)}>
               Back
             </Button>
           ) : null}
           <Button
-            variant="gold"
+            variant="primary"
             className="h-12 px-7 text-base"
             onClick={last ? finish : () => go(index + 1)}
           >

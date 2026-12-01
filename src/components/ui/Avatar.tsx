@@ -1,17 +1,12 @@
-/**
- * Member photo with an initial fallback. `tone` picks the fallback styling:
- * kraft paper for the admin, bright and playful for the member side.
- */
+/** Member photo, with their initial on a paper disc when there's no photo. */
 export function Avatar({
   name,
   imageUrl,
   size = 48,
-  tone = 'paper',
 }: {
   name: string
   imageUrl: string | null
   size?: number
-  tone?: 'paper' | 'party'
 }) {
   const style = { width: size, height: size }
   if (imageUrl) {
@@ -23,7 +18,7 @@ export function Avatar({
         height={size}
         loading="lazy"
         style={style}
-        className="shrink-0 rounded-full object-cover outline outline-1 -outline-offset-1 outline-black/10"
+        className="shrink-0 rounded-full object-cover outline outline-1 -outline-offset-1 outline-white/15"
       />
     )
   }
@@ -31,11 +26,7 @@ export function Avatar({
     <span
       aria-hidden
       style={{ ...style, fontSize: size * 0.42 }}
-      className={`grid shrink-0 place-items-center rounded-full ${
-        tone === 'party'
-          ? 'bg-paper font-play font-extrabold text-night-3'
-          : 'bg-kraft font-display font-semibold text-ink-soft'
-      }`}
+      className="grid shrink-0 place-items-center rounded-full bg-paper font-play font-extrabold text-night-3"
     >
       {name.trim().charAt(0).toUpperCase() || '?'}
     </span>

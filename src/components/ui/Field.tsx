@@ -1,12 +1,14 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import type {
   InputHTMLAttributes,
   ReactNode,
   TextareaHTMLAttributes,
 } from 'react'
+import { Icon } from './Icon'
 
+/** Inputs are inset: darker than the panel they sit on. 16px stops iOS zooming. */
 const control =
-  'w-full rounded-lg bg-well px-3 text-[15px] text-ink placeholder:text-ink-ghost shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow duration-150 focus:shadow-[inset_0_0_0_2px_var(--color-ribbon)] focus:outline-none aria-invalid:shadow-[inset_0_0_0_2px_var(--color-wine)]'
+  'w-full rounded-xl bg-night px-3.5 text-[16px] text-moon placeholder:text-moon-faint/70 shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] transition-shadow duration-150 focus:shadow-[inset_0_0_0_2px_var(--color-marigold)] focus:outline-none aria-invalid:shadow-[inset_0_0_0_2px_var(--color-hibiscus)]'
 
 function Label({
   htmlFor,
@@ -18,48 +20,97 @@ function Label({
   hint?: ReactNode
 }) {
   return (
-    <div className="mb-1.5 flex items-baseline justify-between gap-3">
-      <label
-        htmlFor={htmlFor}
-        className="text-[13px] font-medium text-ink-soft"
-      >
+    <div className="mb-1.5">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-moon">
         {children}
       </label>
-      {hint ? <span className="text-xs text-ink-faint">{hint}</span> : null}
+      {hint ? (
+        <p className="mt-0.5 text-[13px] text-moon-faint">{hint}</p>
+      ) : null}
     </div>
   )
+}
+
+type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  label: string
+  hint?: ReactNode
+  error?: string | null
+  /** A control that sits inside the right edge of the input. */
+  trailing?: (inputId: string) => ReactNode
 }
 
 export function TextField({
   label,
   hint,
   error,
+  trailing,
   className = '',
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & {
-  label: string
-  hint?: ReactNode
-  error?: string | null
-}) {
+}: TextFieldProps) {
   const id = useId()
   return (
     <div className={className}>
       <Label htmlFor={id} hint={hint}>
         {label}
       </Label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        className={`${control} h-11`}
-        {...props}
-      />
+      <div className="relative">
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className={`${control} h-12 ${trailing ? 'pr-13' : ''}`}
+          {...props}
+        />
+        {trailing ? (
+          <div className="absolute inset-y-0 right-0.5 flex items-center">
+            {trailing(id)}
+          </div>
+        ) : null}
+      </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-wine">
+        <p id={`${id}-error`} className="mt-1.5 text-[13px] text-hibiscus-soft">
           {error}
         </p>
       ) : null}
     </div>
+  )
+}
+
+/** Password input with a show/hide button. */
+export function PasswordField({
+  visible,
+  onVisibleChange,
+  ...props
+}: Omit<TextFieldProps, 'type' | 'trailing'> & {
+  visible?: boolean
+  onVisibleChange?: (visible: boolean) => void
+}) {
+  const [own, setOwn] = useState(false)
+  const shown = visible ?? own
+  return (
+    <TextField
+      {...props}
+      type={shown ? 'text' : 'password'}
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      trailing={(inputId) => (
+        <button
+          type="button"
+          onClick={() => {
+            setOwn(!shown)
+            onVisibleChange?.(!shown)
+          }}
+          // Keeps focus (and the phone keyboard) in the input.
+          onMouseDown={(event) => event.preventDefault()}
+          aria-controls={inputId}
+          aria-label={shown ? 'Hide password' : 'Show password'}
+          className="grid size-11 place-items-center rounded-lg text-moon-faint transition-colors hover:text-moon"
+        >
+          <Icon name={shown ? 'eye-off' : 'eye'} />
+        </button>
+      )}
+    />
   )
 }
 
@@ -80,14 +131,14 @@ export function TextAreaField({
       </Label>
       <textarea
         id={id}
-        className={`${control} min-h-20 py-2.5 leading-relaxed`}
+        className={`${control} min-h-24 py-3 leading-relaxed`}
         {...props}
       />
     </div>
   )
 }
 
-/** Inline status line for a form: error in wine, success in pine. */
+/** Inline status line for a form. */
 export function FormMessage({
   tone,
   children,
@@ -98,7 +149,7 @@ export function FormMessage({
   return (
     <p
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`text-[13px] ${tone === 'error' ? 'text-wine' : 'text-pine'}`}
+      className={`text-sm font-medium ${tone === 'error' ? 'text-hibiscus-soft' : 'text-leaf'}`}
     >
       {children}
     </p>

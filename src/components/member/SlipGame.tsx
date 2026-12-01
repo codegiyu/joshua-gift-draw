@@ -239,7 +239,7 @@ export function SlipGame({
               exit={{ opacity: 0, y: 10 }}
             >
               <Button
-                variant="gold"
+                variant="primary"
                 className="h-13 rounded-2xl px-8 text-[17px]"
                 onClick={foldAndShuffle}
               >

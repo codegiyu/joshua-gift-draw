@@ -27,7 +27,7 @@ export function PinEntry({
 
   return (
     <section aria-labelledby="pin-title" className="mx-auto w-full max-w-sm">
-      <Button variant="glass" onClick={onBack}>
+      <Button variant="secondary" onClick={onBack}>
         ‹ Not me
       </Button>
       <motion.div
@@ -42,7 +42,6 @@ export function PinEntry({
               name={participant.name}
               imageUrl={participant.imageUrl}
               size={112}
-              tone="party"
             />
           </span>
         </div>
@@ -127,7 +126,7 @@ export function PinEntry({
           ) : null}
           <Button
             type="submit"
-            variant="gold"
+            variant="primary"
             busy={busy}
             disabled={pin.length < 4}
             className="mt-6 h-13 w-full rounded-2xl text-[17px]"

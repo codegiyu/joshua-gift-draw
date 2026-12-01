@@ -69,7 +69,7 @@ export function WishlistEditor({ initial }: { initial: string }) {
           </p>
           <Button
             type="submit"
-            variant="gold"
+            variant="primary"
             busy={busy}
             disabled={value.trim() === saved}
           >
