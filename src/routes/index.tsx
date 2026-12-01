@@ -1,6 +1,7 @@
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Countdown } from '#/components/member/Countdown'
+import { MemberShell } from '#/components/member/MemberShell'
 import { PinEntry } from '#/components/member/PinEntry'
 import { RulesIntro, hasSeenRules } from '#/components/member/RulesIntro'
 import { WhoAreYou } from '#/components/member/WhoAreYou'
@@ -31,53 +32,57 @@ function Landing() {
   useEffect(() => {
     setStep(hasSeenRules() ? { kind: 'pick' } : { kind: 'rules' })
   }, [])
+  // Each step starts at the top (e.g. the PIN screen after scrolling the picker).
+  useEffect(() => {
+    if (step.kind !== 'loading') window.scrollTo({ top: 0 })
+  }, [step.kind])
 
   return (
-    <main className="min-h-screen px-4 pt-10 pb-16">
-      <header className="mb-8 text-center">
-        <p className="text-[11px] font-semibold tracking-[0.14em] text-ink-faint uppercase">
-          The Joshua Family
-        </p>
-        <h1 className="mt-1 font-display text-[40px] leading-none font-semibold tracking-tight">
-          Gift Draw <span aria-hidden>🎁</span>
-        </h1>
-        {draw.giftDayAt && draw.status !== 'revealed' ? (
-          <div className="mt-6">
-            <Countdown giftDayAt={draw.giftDayAt} serverNow={serverNow} />
-          </div>
-        ) : null}
-      </header>
+    <MemberShell>
+      <main>
+        <header className="mb-10 text-center">
+          <h1 className="mx-auto max-w-md font-play text-[52px] leading-[0.92] font-extrabold tracking-[-0.03em] sm:text-[68px]">
+            Joshua Family Gift Draw
+          </h1>
+          {draw.giftDayAt && draw.status !== 'revealed' ? (
+            <div className="mt-8">
+              <Countdown giftDayAt={draw.giftDayAt} serverNow={serverNow} />
+              <p className="mt-3 text-sm text-moon-faint">until gift day</p>
+            </div>
+          ) : null}
+        </header>
 
-      {step.kind === 'rules' ? (
-        <RulesIntro
-          giftDayAt={draw.giftDayAt}
-          onDone={() => setStep({ kind: 'pick' })}
-        />
-      ) : null}
-      {step.kind === 'pick' ? (
-        <WhoAreYou
-          participants={participants}
-          onPick={(participant) => setStep({ kind: 'pin', participant })}
-        />
-      ) : null}
-      {step.kind === 'pin' ? (
-        <PinEntry
-          participant={step.participant}
-          onBack={() => setStep({ kind: 'pick' })}
-          onSignedIn={() => navigate({ to: '/me' })}
-        />
-      ) : null}
-      {step.kind === 'rules' || step.kind === 'loading' ? null : (
-        <p className="mt-10 text-center">
-          <button
-            type="button"
-            onClick={() => setStep({ kind: 'rules' })}
-            className="text-sm font-medium text-ink-faint underline-offset-4 hover:text-ink hover:underline"
-          >
-            How does this work?
-          </button>
-        </p>
-      )}
-    </main>
+        {step.kind === 'rules' ? (
+          <RulesIntro
+            giftDayAt={draw.giftDayAt}
+            onDone={() => setStep({ kind: 'pick' })}
+          />
+        ) : null}
+        {step.kind === 'pick' ? (
+          <WhoAreYou
+            participants={participants}
+            onPick={(participant) => setStep({ kind: 'pin', participant })}
+          />
+        ) : null}
+        {step.kind === 'pin' ? (
+          <PinEntry
+            participant={step.participant}
+            onBack={() => setStep({ kind: 'pick' })}
+            onSignedIn={() => navigate({ to: '/me' })}
+          />
+        ) : null}
+        {step.kind === 'rules' || step.kind === 'loading' ? null : (
+          <p className="mt-10 text-center">
+            <button
+              type="button"
+              onClick={() => setStep({ kind: 'rules' })}
+              className="text-sm font-medium text-moon-faint underline-offset-4 hover:text-moon hover:underline"
+            >
+              How does this work?
+            </button>
+          </p>
+        )}
+      </main>
+    </MemberShell>
   )
 }
