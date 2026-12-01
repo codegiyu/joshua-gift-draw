@@ -23,6 +23,7 @@
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource-variable/instrument-sans": "^5.3.0",
     "@tailwindcss/vite": "^4.1.18",
@@ -31,7 +32,9 @@
     "@tanstack/react-router-devtools": "1.167.4",
     "@tanstack/react-start": "1.170.0",
     "aws4fetch": "^1.0.20",
+    "canvas-confetti": "^1.9.4",
     "mongodb": "^7.9.1",
+    "motion": "^14.14.0",
     "nitro": "3.0.260610-beta",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -42,6 +45,7 @@
     "@playwright/test": "1.64.1",
     "@tanstack/devtools-vite": "0.8.7",
     "@tanstack/eslint-config": "0.5.0",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22.10.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
