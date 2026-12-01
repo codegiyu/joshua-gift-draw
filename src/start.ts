@@ -1,23 +1,17 @@
-import { createMiddleware, createStart } from '@tanstack/react-start'
+import { createCsrfMiddleware, createStart } from '@tanstack/react-start'
 
 /**
- * CSRF guard: every state-changing request must come from our own origin.
- * SameSite=Lax cookies cover most of this; the Origin check covers the rest
- * (e.g. a sibling subdomain). APP_URL is validated at boot.
+ * CSRF guard for every state-changing request (server functions and routes).
+ * Checks Sec-Fetch-Site, then Origin, then Referer, and rejects requests that
+ * carry none of them. The origin is pinned to APP_URL (validated at boot)
+ * rather than trusted from the Host header, which a proxy may rewrite.
  */
-const sameOriginMutations = createMiddleware().server(
-  async ({ next, request }) => {
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
-      const origin = request.headers.get('origin')
-      const expected = new URL(process.env.APP_URL ?? '').origin
-      if (!origin || origin !== expected) {
-        return new Response('Forbidden', { status: 403 })
-      }
-    }
-    return next()
-  },
-)
+const csrf = createCsrfMiddleware({
+  filter: ({ request }) =>
+    request.method !== 'GET' && request.method !== 'HEAD',
+  origin: (value) => value === new URL(process.env.APP_URL ?? '').origin,
+})
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [sameOriginMutations],
+  requestMiddleware: [csrf],
 }))
