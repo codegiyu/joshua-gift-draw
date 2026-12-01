@@ -1,14 +1,9 @@
-import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-  useReducedMotion,
-} from 'motion/react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '#/components/ui/Button'
 import { formatLagos } from '#/lib/lagos-time'
-import { sfx } from '#/lib/sound'
+import { useCalm } from '#/lib/use-calm'
 
 const RULES_KEY = 'gd_rules_seen'
 
@@ -193,16 +188,14 @@ export function RulesIntro({
   onDone: () => void
 }) {
   const all = steps(giftDayAt)
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useCalm()
   const [[index, direction], setPage] = useState<[number, number]>([0, 1])
   const step = all[index]
   const last = index === all.length - 1
   const go = (next: number) => {
-    sfx.tap()
     setPage([next, next > index ? 1 : -1])
   }
   const finish = () => {
-    sfx.tap()
     markRulesSeen()
     onDone()
   }
@@ -263,12 +256,17 @@ export function RulesIntro({
         </div>
         <div className="mt-6 flex justify-center gap-2">
           {index > 0 ? (
-            <Button variant="secondary" onClick={() => go(index - 1)}>
+            <Button
+              variant="secondary"
+              data-sfx="back"
+              onClick={() => go(index - 1)}
+            >
               Back
             </Button>
           ) : null}
           <Button
             variant="primary"
+            data-sfx={last ? 'success' : 'step'}
             className="h-12 px-7 text-base"
             onClick={last ? finish : () => go(index + 1)}
           >

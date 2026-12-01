@@ -1,53 +1,54 @@
 import { MotionConfig } from 'motion/react'
-import type { ReactNode } from 'react'
-import { setMuted, useMuted } from '#/lib/sound'
+import { useEffect } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
+import { useSettings } from '#/lib/settings'
+import { attachMusic, playSound } from '#/lib/sound'
+import { SOUNDS } from '#/lib/sounds'
+import type { SoundName } from '#/lib/sounds'
+import { SettingsMenu } from './SettingsMenu'
 import { StringLights } from './StringLights'
 
-function SoundToggle() {
-  const muted = useMuted()
-  return (
-    <button
-      type="button"
-      onClick={() => setMuted(!muted)}
-      aria-pressed={!muted}
-      aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-      className="fixed right-3 bottom-3 z-20 grid size-11 place-items-center rounded-full bg-night-2/90 text-moon-soft shadow-[inset_0_0_0_1px_rgb(255_255_255/0.12)] backdrop-blur transition-colors hover:text-moon"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        className="size-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M11 5 6 9H3v6h3l5 4z" />
-        {muted ? (
-          <path d="m22 9-6 6M16 9l6 6" />
-        ) : (
-          <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-        )}
-      </svg>
-    </button>
-  )
+const isSound = (value: string): value is SoundName => value in SOUNDS
+
+/**
+ * One click sound for every button and link on the public pages. A control
+ * picks another with data-sfx="name", or data-sfx="none" if it plays its own.
+ */
+function clickSound(event: MouseEvent) {
+  const control = (event.target as Element).closest('button, a[href]')
+  if (!control) return
+  const choice = control.getAttribute('data-sfx') ?? 'tap'
+  if (isSound(choice)) playSound(choice)
 }
 
 /**
- * The member side's stage: night sky, fairy lights, sound toggle.
- * MotionConfig honours the device's reduced-motion setting everywhere below.
+ * The public pages' stage: night sky, fairy lights, settings menu and sound.
+ * The admin doesn't use it, so the admin stays silent.
  */
-export function MemberShell({ children }: { children: ReactNode }) {
+export function MemberShell({
+  children,
+  giftDayAt = null,
+}: {
+  children: ReactNode
+  giftDayAt?: string | null
+}) {
+  const { calm } = useSettings()
+  useEffect(() => attachMusic(), [])
+
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative isolate min-h-screen overflow-x-clip bg-night text-moon">
+    <MotionConfig reducedMotion={calm ? 'always' : 'user'}>
+      <div
+        data-calm={calm || undefined}
+        onClickCapture={clickSound}
+        className="relative isolate min-h-screen overflow-x-clip bg-night text-moon"
+      >
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_70%_at_50%_0%,var(--color-night-3)_0%,var(--color-night)_60%)]"
         />
         <StringLights />
-        <div className="relative px-4 pt-20 pb-24 sm:pt-24">{children}</div>
-        <SoundToggle />
+        <div className="relative px-4 pt-20 pb-16 sm:pt-24">{children}</div>
+        <SettingsMenu giftDayAt={giftDayAt} />
       </div>
     </MotionConfig>
   )

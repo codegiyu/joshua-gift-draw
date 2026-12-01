@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
+import { MemberShell } from '#/components/member/MemberShell'
 
 export function NotFound() {
   return (
-    <main className="grid min-h-screen place-items-center bg-night px-6 text-center text-moon">
-      <div>
+    <MemberShell>
+      <main className="mx-auto max-w-md pt-10 text-center">
         <h1 className="font-play text-[40px] leading-none font-extrabold tracking-tight">
           Nothing in this box
         </h1>
@@ -14,7 +15,7 @@ export function NotFound() {
         >
           Back to the draw
         </Link>
-      </div>
-    </main>
+      </main>
+    </MemberShell>
   )
 }

@@ -1,6 +1,5 @@
 import { motion } from 'motion/react'
 import { Avatar } from '#/components/ui/Avatar'
-import { sfx } from '#/lib/sound'
 import type { PublicParticipant } from './types'
 
 export function WhoAreYou({
@@ -49,10 +48,8 @@ export function WhoAreYou({
           >
             <button
               type="button"
-              onClick={() => {
-                sfx.tap()
-                onPick(p)
-              }}
+              data-sfx="select"
+              onClick={() => onPick(p)}
               className="group flex w-full flex-col items-center gap-3 rounded-3xl py-3 transition-transform duration-150 ease-(--ease-out-soft) active:scale-95"
             >
               <span className="rounded-full p-1 ring-2 ring-white/10 transition-[box-shadow,transform] duration-200 ease-(--ease-out-soft) group-hover:-translate-y-1 group-hover:ring-marigold group-focus-visible:ring-marigold">

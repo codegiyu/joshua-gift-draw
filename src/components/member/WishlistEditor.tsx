@@ -1,6 +1,7 @@
 import { useServerFn } from '@tanstack/react-start'
 import { useState } from 'react'
 import { Button } from '#/components/ui/Button'
+import { playSound } from '#/lib/sound'
 import { updateMyWishlist } from '#/server/functions/member.functions'
 
 /** Your own wishlist: whoever drew you sees it on their slip. */
@@ -36,6 +37,7 @@ export function WishlistEditor({ initial }: { initial: string }) {
             const result = await save({ data: { wishlist: value } })
             if (result.ok) {
               setSaved(value.trim())
+              playSound('save')
               setMessage({ tone: 'success', text: 'Saved.' })
             } else setMessage({ tone: 'error', text: result.error })
           } catch {

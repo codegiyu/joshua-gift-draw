@@ -1,27 +1,29 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
 import { celebrate } from '#/lib/confetti'
-import { sfx } from '#/lib/sound'
+import { playSound, vibrate } from '#/lib/sound'
+import { useCalm } from '#/lib/use-calm'
 import type { PublicParticipant } from './types'
 
 type Stage = 'waiting' | 'drumroll' | 'shown'
 
 /** After the reveal (gift day, or early by the organiser): a gift to tap open. */
 export function GifterReveal({ gifter }: { gifter: PublicParticipant | null }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useCalm()
   const [stage, setStage] = useState<Stage>('waiting')
 
   async function open() {
     setStage('drumroll')
-    sfx.drumroll()
+    playSound('drumroll')
     await new Promise((resolve) =>
       setTimeout(resolve, reduceMotion ? 100 : 1100),
     )
     setStage('shown')
-    sfx.reveal()
-    void celebrate()
+    playSound('reveal')
+    vibrate([40, 60, 40, 60, 120])
+    if (!reduceMotion) void celebrate()
   }
 
   return (
@@ -99,6 +101,7 @@ export function GifterReveal({ gifter }: { gifter: PublicParticipant | null }) {
                 <Button
                   variant="primary"
                   className="mt-7 h-13 rounded-2xl px-8 text-[17px]"
+                  data-sfx="none"
                   disabled={stage === 'drumroll'}
                   onClick={open}
                 >

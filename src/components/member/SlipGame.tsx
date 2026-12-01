@@ -1,13 +1,9 @@
 import { useServerFn } from '@tanstack/react-start'
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-} from 'motion/react'
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { useRef, useState } from 'react'
 import { Button } from '#/components/ui/Button'
-import { sfx } from '#/lib/sound'
+import { playSound, vibrate } from '#/lib/sound'
+import { useCalm } from '#/lib/use-calm'
 import { drawMyGiftee } from '#/server/functions/member.functions'
 import { Slip } from './Slip'
 import type { Giftee, PublicParticipant } from './types'
@@ -45,7 +41,7 @@ export function SlipGame({
   onDrawn: (giftee: Giftee) => void
 }) {
   const draw = useServerFn(drawMyGiftee)
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useCalm()
   const [phase, setPhase] = useState<Phase>('spread')
   const [order, setOrder] = useState(() => players.map((_, i) => i))
   const [picked, setPicked] = useState<number | null>(null)
@@ -63,12 +59,12 @@ export function SlipGame({
       behavior: reduceMotion ? 'auto' : 'smooth',
       block: 'start',
     })
-    sfx.fold()
+    playSound('fold')
     setPhase('folding')
     await wait(reduceMotion ? 150 : 650)
     if (!reduceMotion) {
       setPhase('shuffling')
-      sfx.shuffle()
+      playSound('shuffle')
       let current = order
       for (let i = 0; i < SHUFFLES; i++) {
         current = shuffled(current)
@@ -82,7 +78,8 @@ export function SlipGame({
 
   async function pick(slip: number) {
     if (phase !== 'choose') return
-    sfx.pick()
+    playSound('pick')
+    vibrate(35)
     setPicked(slip)
     setPhase('picked')
     try {
@@ -173,6 +170,7 @@ export function SlipGame({
                 >
                   <motion.button
                     type="button"
+                    data-sfx="none"
                     disabled={phase !== 'choose'}
                     onClick={() => pick(slip)}
                     aria-label={
@@ -240,6 +238,7 @@ export function SlipGame({
             >
               <Button
                 variant="primary"
+                data-sfx="none"
                 className="h-13 rounded-2xl px-8 text-[17px]"
                 onClick={foldAndShuffle}
               >

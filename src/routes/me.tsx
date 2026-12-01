@@ -49,7 +49,7 @@ function MemberHome() {
   const revealed = view.status === 'revealed'
 
   return (
-    <MemberShell>
+    <MemberShell giftDayAt={view.giftDayAt}>
       <main>
         <header className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div className="flex items-center gap-3">

@@ -38,7 +38,7 @@ function Landing() {
   }, [step.kind])
 
   return (
-    <MemberShell>
+    <MemberShell giftDayAt={draw.giftDayAt}>
       <main>
         <header className="mb-10 text-center">
           <h1 className="mx-auto max-w-md font-play text-[52px] leading-[0.92] font-extrabold tracking-[-0.03em] sm:text-[68px]">

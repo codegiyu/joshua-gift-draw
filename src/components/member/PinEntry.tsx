@@ -3,7 +3,7 @@ import { motion, useAnimate } from 'motion/react'
 import { useState } from 'react'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
-import { sfx } from '#/lib/sound'
+import { playSound, vibrate } from '#/lib/sound'
 import { signInMember } from '#/server/functions/member.functions'
 import type { PublicParticipant } from './types'
 
@@ -64,9 +64,12 @@ export function PinEntry({
                 data: { slug: participant.slug, pin },
               })
               if (result.ok) {
-                sfx.pick()
+                playSound('success')
+                vibrate(30)
                 onSignedIn()
               } else {
+                playSound('error')
+                vibrate([60, 50, 60])
                 setError(result.error)
                 setPin('')
                 void animate(
@@ -105,7 +108,11 @@ export function PinEntry({
               value={pin}
               onChange={(event) => {
                 setError(null)
-                setPin(event.target.value.replace(/\D/g, '').slice(0, MAX))
+                const next = event.target.value.replace(/\D/g, '').slice(0, MAX)
+                // Each digit sounds a little higher than the last.
+                if (next.length > pin.length) playSound('key', next.length * 2)
+                else if (next.length < pin.length) playSound('erase')
+                setPin(next)
               }}
               inputMode="numeric"
               autoComplete="off"
@@ -126,6 +133,7 @@ export function PinEntry({
           ) : null}
           <Button
             type="submit"
+            data-sfx="none"
             variant="primary"
             busy={busy}
             disabled={pin.length < 4}

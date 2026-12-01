@@ -1,8 +1,9 @@
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { useEffect } from 'react'
 import { Avatar } from '#/components/ui/Avatar'
 import { celebrate } from '#/lib/confetti'
-import { sfx } from '#/lib/sound'
+import { playSound, vibrate } from '#/lib/sound'
+import { useCalm } from '#/lib/use-calm'
 import type { Giftee } from './types'
 
 /**
@@ -16,12 +17,15 @@ export function GifteeCard({
   giftee: Giftee
   fresh: boolean
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useCalm()
 
   useEffect(() => {
     if (!fresh) return
-    sfx.reveal()
-    const id = window.setTimeout(() => void celebrate(), reduceMotion ? 0 : 520)
+    playSound('reveal')
+    vibrate([40, 60, 40, 60, 120])
+    // No confetti when motion is calmed.
+    if (reduceMotion) return
+    const id = window.setTimeout(() => void celebrate(), 520)
     return () => window.clearTimeout(id)
   }, [fresh, reduceMotion])
 
