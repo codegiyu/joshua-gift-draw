@@ -40,6 +40,37 @@ describe('parseEnv', () => {
     ).toThrow(/ADMIN_PASSWORD_HASH/)
   })
 
+  const r2 = {
+    R2_ACCOUNT_ID: 'a'.repeat(32),
+    R2_ACCESS_KEY_ID: 'k'.repeat(32),
+    R2_SECRET_ACCESS_KEY: 's'.repeat(64),
+    R2_BUCKET: 'joshua-gift-draw',
+    R2_PUBLIC_URL: 'https://pub-abc.r2.dev/',
+  }
+
+  it('accepts a full R2 config and trims the trailing slash', () => {
+    expect(parseEnv({ ...valid, ...r2 }).R2_PUBLIC_URL).toBe(
+      'https://pub-abc.r2.dev',
+    )
+  })
+
+  it('treats empty R2 values as unset (uploads off)', () => {
+    const env = parseEnv({ ...valid, R2_BUCKET: '', R2_PUBLIC_URL: '' })
+    expect(env.R2_BUCKET).toBeUndefined()
+  })
+
+  it('names the missing R2 variables when only some are set', () => {
+    expect(() => parseEnv({ ...valid, R2_BUCKET: 'joshua-gift-draw' })).toThrow(
+      /R2_ACCOUNT_ID[\s\S]*R2_PUBLIC_URL/,
+    )
+  })
+
+  it('rejects an http R2 public URL', () => {
+    expect(() =>
+      parseEnv({ ...valid, ...r2, R2_PUBLIC_URL: 'http://pub-abc.r2.dev' }),
+    ).toThrow(/R2_PUBLIC_URL/)
+  })
+
   it('rejects a non-mongo URI', () => {
     expect(() =>
       parseEnv({ ...valid, MONGODB_URI: 'postgres://localhost' }),
