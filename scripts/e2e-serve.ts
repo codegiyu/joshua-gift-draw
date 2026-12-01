@@ -5,8 +5,10 @@
  * process is killed without cleanup.
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
-import { E2E_ADMIN_PASSWORD } from '../e2e/admin-credentials'
+import {
+  E2E_ADMIN_PASSWORD,
+  E2E_SESSION_SECRET,
+} from '../e2e/admin-credentials'
 
 const PORT = process.env.E2E_PORT ?? '3200'
 export const E2E_LABEL = 'joshua-gift-draw-e2e'
@@ -43,7 +45,7 @@ const env = {
   APP_URL: `http://localhost:${PORT}`,
   MONGODB_URI: `mongodb://127.0.0.1:${port}`,
   MONGODB_DB: 'joshua-gift-draw-e2e',
-  SESSION_SECRET: randomBytes(48).toString('base64'),
+  SESSION_SECRET: E2E_SESSION_SECRET,
   ADMIN_EMAIL: 'admin@example.test',
   // Only ever used by this throwaway local server.
   ADMIN_PASSWORD_HASH: await hashSecret(E2E_ADMIN_PASSWORD),

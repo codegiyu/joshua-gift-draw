@@ -12,7 +12,8 @@ async function signIn(page: Page, name: string, pin = '1234') {
   await page.getByRole('button', { name, exact: true }).click()
   await page.getByLabel('PIN').fill(pin)
   await page.getByRole('button', { name: 'Let me in' }).click()
-  await expect(page).toHaveURL(/\/me$/)
+  // Generous: the group test starts five phone browsers at once.
+  await expect(page).toHaveURL(/\/me$/, { timeout: 20_000 })
 }
 
 async function drawAs(browser: Browser, name: string): Promise<string> {
@@ -89,6 +90,9 @@ test('a member draws once and sees the same giftee on every return', async ({
   // Opening the app again goes straight to the result: no second draw.
   await page.goto('/')
   await expect(page).toHaveURL(/\/me$/)
+  // The match is folded away on return until they open it.
+  await expect(page.locator('#giftee-title')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Open my slip' }).click()
   await expect(page.getByText('You’re buying for')).toBeVisible()
   await expect(page.locator('#giftee-title')).toHaveText(name ?? '')
   await expect(page.getByRole('button', { name: /^Slip/ })).toHaveCount(0)
