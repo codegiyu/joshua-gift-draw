@@ -1,8 +1,9 @@
 import { useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useState } from 'react'
+import { StringLights } from '#/components/member/StringLights'
 import { Button } from '#/components/ui/Button'
-import { FormMessage, TextField } from '#/components/ui/Field'
+import { FormMessage, PasswordField, TextField } from '#/components/ui/Field'
 import { signInAdmin } from '#/server/functions/admin.functions'
 
 export function AdminSignIn() {
@@ -10,32 +11,41 @@ export function AdminSignIn() {
   const signIn = useServerFn(signInAdmin)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   return (
-    <main className="grid min-h-screen place-items-center px-4 py-12">
-      <div className="w-full max-w-sm">
-        {/* A gift tag: punched hole and twine at the top. */}
-        <div className="relative rounded-2xl bg-card px-6 pt-10 pb-6 shadow-lift">
-          <span
-            aria-hidden
-            className="absolute top-4 left-1/2 size-3 -translate-x-1/2 rounded-full bg-tissue shadow-[inset_0_1px_2px_rgb(43_33_24/0.25)]"
-          />
-          <span
-            aria-hidden
-            className="absolute -top-8 left-1/2 h-10 w-px -translate-x-1/2 bg-twine"
-          />
-          <p className="text-center text-[11px] font-semibold tracking-[0.14em] text-ink-faint uppercase">
-            Organisers only
-          </p>
-          <h1 className="mt-1 text-center font-display text-[28px] font-semibold tracking-tight">
-            Backstage
-          </h1>
+    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-night">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(120%_70%_at_50%_0%,var(--color-night-3)_0%,var(--color-night)_60%)]"
+      />
+      <StringLights />
+
+      <main className="grid flex-1 place-items-center px-4 pt-24 pb-10">
+        <div className="w-full max-w-sm">
+          <header className="text-center">
+            <img
+              src="/icon.svg"
+              alt=""
+              width={72}
+              height={72}
+              className="mx-auto size-18"
+            />
+            <h1 className="mt-5 font-play text-[44px] leading-none font-extrabold tracking-[-0.03em]">
+              Backstage
+            </h1>
+            <p className="mt-3 text-moon-soft">
+              For whoever is running the Joshua Family Gift Draw.
+            </p>
+          </header>
 
           <form
-            className="mt-6 space-y-4"
+            className="mt-8 space-y-5 rounded-3xl bg-night-2 p-6 shadow-panel"
             onSubmit={async (event) => {
               event.preventDefault()
               const form = new FormData(event.currentTarget)
+              // Never leave the password readable while the request runs.
+              setShowPassword(false)
               setBusy(true)
               setError(null)
               try {
@@ -48,7 +58,9 @@ export function AdminSignIn() {
                 if (result.ok) await router.invalidate()
                 else setError(result.error)
               } catch {
-                setError('Could not reach the server. Try again.')
+                setError(
+                  'Couldn’t reach the server. Check your connection and try again.',
+                )
               } finally {
                 setBusy(false)
               }
@@ -59,27 +71,38 @@ export function AdminSignIn() {
               name="email"
               type="email"
               autoComplete="username"
+              autoCapitalize="none"
               required
             />
-            <TextField
+            <PasswordField
               label="Password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
+              visible={showPassword}
+              onVisibleChange={setShowPassword}
             />
             {error ? <FormMessage tone="error">{error}</FormMessage> : null}
             <Button
               type="submit"
               variant="primary"
               busy={busy}
-              className="w-full"
+              className="h-13 w-full text-base"
             >
               Sign in
             </Button>
           </form>
+
+          <p className="mt-6 text-center">
+            <a
+              href="/"
+              className="text-sm font-medium text-moon-faint underline-offset-4 hover:text-moon hover:underline"
+            >
+              Not the organiser? Go to the family app
+            </a>
+          </p>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }
