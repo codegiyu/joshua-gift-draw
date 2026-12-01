@@ -6,6 +6,9 @@ import {
   closeDraw,
   getMatchups,
   getMemberView,
+  getMyGiftee,
+  openMatch,
+  pickWithPin,
   getPublicDrawInfo,
   loadDraw,
   openDraw,
@@ -121,19 +124,21 @@ describe('picking', () => {
 })
 
 describe('anonymity', () => {
-  it("a member's view holds only their own giftee, and no gifter before the reveal", async () => {
+  it('the member view carries no match at all, and no gifter before the reveal', async () => {
     const family = await seedFamily()
     await openDraw()
     const giftees = await drawEveryone(family)
 
     const nawe = family[0]
     const view = await getMemberView(nawe.id)
-    expect(view.giftee?.id).toBe(giftees.get(nawe.id))
+    expect(view.hasDrawn).toBe(true)
+    expect((await getMyGiftee(nawe.id))?.id).toBe(giftees.get(nawe.id))
     expect(view.gifter).toBeNull()
 
     // Nobody else's id appears anywhere in the payload.
     const serialized = JSON.stringify(view)
-    const allowed = new Set([nawe.id, giftees.get(nawe.id)])
+    // Not even my own giftee is in it: only me.
+    const allowed = new Set([nawe.id])
     for (const member of family) {
       if (!allowed.has(member.id)) expect(serialized).not.toContain(member.id)
     }
@@ -193,6 +198,46 @@ describe('anonymity', () => {
       actions: ['draw.matchups_viewed'],
     })
     expect(views).toHaveLength(1)
+  })
+})
+
+describe('behind the PIN', () => {
+  it('gives out a match only when the PIN is fresh', async () => {
+    const family = await seedFamily()
+    await openDraw()
+    const [nawe] = family
+    expect(await openMatch(nawe.id, true)).toEqual({
+      ok: false,
+      reason: 'not-drawn',
+    })
+    const drawn = await pickWithPin(nawe.id, true)
+    if (!drawn.ok) throw new Error(drawn.reason)
+
+    expect(await openMatch(nawe.id, false)).toEqual({
+      ok: false,
+      reason: 'pin-required',
+    })
+    expect(await openMatch(nawe.id, true)).toMatchObject({
+      ok: true,
+      giftee: { id: drawn.giftee.id },
+    })
+  })
+
+  it('will not draw, or hand back an existing match, on a stale PIN', async () => {
+    const family = await seedFamily()
+    await openDraw()
+    const [nawe, mummy] = family
+    await pickWithPin(nawe.id, true)
+
+    const again = await pickWithPin(nawe.id, false)
+    expect(again).toEqual({ ok: false, reason: 'pin-required' })
+    expect(JSON.stringify(again)).not.toContain('giftee')
+
+    expect(await pickWithPin(mummy.id, false)).toEqual({
+      ok: false,
+      reason: 'pin-required',
+    })
+    expect((await loadDraw()).assignments).toHaveLength(1)
   })
 })
 

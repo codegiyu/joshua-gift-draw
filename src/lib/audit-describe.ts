@@ -15,6 +15,7 @@ export const AUDIT_FILTERS: Record<
       'admin.logout',
       'participant.login',
       'participant.login_failed',
+      'participant.unlocked',
       'participant.locked',
     ],
   },
@@ -68,6 +69,8 @@ export function describeAudit(entry: Describable): {
       return { text: 'Admin signed out', tone: 'neutral' }
     case 'participant.login':
       return { text: `${who} signed in`, tone: 'neutral' }
+    case 'participant.unlocked':
+      return { text: `${who} entered their PIN again`, tone: 'neutral' }
     case 'participant.login_failed':
       return { text: `Wrong PIN for ${who}`, tone: 'warn' }
     case 'participant.locked':

@@ -42,6 +42,12 @@ Environment variables (the server refuses to start if a required one is missing 
 Client IPs (used for rate limits) are read from `X-Forwarded-For`, so keep the app behind the proxy
 and don't publish the container port directly.
 
+## Privacy on shared phones
+
+Sign-in lasts about two months, but a match is never part of the page. It stays folded until the
+member opens it, and the server only hands it over (or lets them draw) within 5 minutes of their
+PIN being typed. It folds again when the tab is hidden.
+
 ## Running the draw
 
 1. In `/admin`, add each member with a photo and their own PIN, then set the gift day.

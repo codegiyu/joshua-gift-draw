@@ -2,12 +2,14 @@ import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useCallback, useState } from 'react'
 import { Countdown } from '#/components/member/Countdown'
-import { GifteeCard } from '#/components/member/GifteeCard'
+import { MatchVault } from '#/components/member/MatchVault'
+import type { OpenMatch } from '#/components/member/MatchVault'
 import { GifterReveal } from '#/components/member/GifterReveal'
 import { MemberShell } from '#/components/member/MemberShell'
+import { PinPrompt } from '#/components/member/PinPrompt'
 import { SlipGame } from '#/components/member/SlipGame'
 import { WishlistEditor } from '#/components/member/WishlistEditor'
-import type { Giftee, MyView } from '#/components/member/types'
+import type { MyView } from '#/components/member/types'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
 import { pageTitle } from '#/lib/site'
@@ -27,7 +29,7 @@ export const Route = createFileRoute('/me')({
         title: pageTitle(
           loaderData?.status === 'revealed'
             ? 'Gift Day Reveal'
-            : loaderData?.giftee
+            : loaderData?.hasDrawn
               ? 'Your giftee'
               : 'Draw your name',
         ),
@@ -41,18 +43,18 @@ function MemberHome() {
   const view = Route.useLoaderData()
   const router = useRouter()
   const signOut = useServerFn(signOutMember)
-  const [justDrawn, setJustDrawn] = useState<Giftee | null>(null)
+  const [justDrawn, setJustDrawn] = useState<OpenMatch | null>(null)
   const [leaving, setLeaving] = useState(false)
   const refresh = useCallback(() => router.invalidate(), [router])
+  const forgetMatch = useCallback(() => setJustDrawn(null), [])
 
-  const giftee = justDrawn ?? view.giftee
   const revealed = view.status === 'revealed'
 
   return (
     <MemberShell giftDayAt={view.giftDayAt}>
       <main>
         <header className="mx-auto flex max-w-xl items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Avatar
               gender={view.me.gender}
               imageUrl={view.me.imageUrl}
@@ -64,6 +66,7 @@ function MemberHome() {
           </div>
           <Button
             variant="secondary"
+            className="shrink-0"
             busy={leaving}
             onClick={async () => {
               setLeaving(true)
@@ -83,12 +86,13 @@ function MemberHome() {
 
           <MainCard
             view={view}
-            giftee={giftee}
-            fresh={justDrawn !== null}
-            onDrawn={(g) => {
-              setJustDrawn(g)
+            justDrawn={justDrawn}
+            onFold={forgetMatch}
+            onDrawn={(match) => {
+              setJustDrawn(match)
               void refresh()
             }}
+            onUnlocked={() => void refresh()}
           />
 
           {view.giftDayAt && !revealed ? (
@@ -111,19 +115,45 @@ function MemberHome() {
 
 function MainCard({
   view,
-  giftee,
-  fresh,
+  justDrawn,
+  onFold,
   onDrawn,
+  onUnlocked,
 }: {
   view: MyView
-  giftee: Giftee | null
-  fresh: boolean
-  onDrawn: (giftee: Giftee) => void
+  justDrawn: OpenMatch | null
+  onFold: () => void
+  onDrawn: (match: OpenMatch) => void
+  onUnlocked: () => void
 }) {
-  if (giftee) return <GifteeCard giftee={giftee} fresh={fresh} />
+  // Set if the PIN window runs out between loading the page and drawing.
+  const [expired, setExpired] = useState(false)
+
+  if (justDrawn || view.hasDrawn) {
+    return <MatchVault justDrawn={justDrawn} onFold={onFold} />
+  }
 
   if (view.status === 'open') {
-    return <SlipGame players={view.players} onDrawn={onDrawn} />
+    if (expired || view.pinMsLeft <= 0) {
+      return (
+        <PinPrompt
+          title="Enter your PIN to draw"
+          body="It’s been a while. Show us it’s still you."
+          action="Continue"
+          onUnlocked={() => {
+            setExpired(false)
+            onUnlocked()
+          }}
+        />
+      )
+    }
+    return (
+      <SlipGame
+        players={view.players}
+        onNeedPin={() => setExpired(true)}
+        onDrawn={(giftee, closesInMs) => onDrawn({ giftee, closesInMs })}
+      />
+    )
   }
 
   const message = {

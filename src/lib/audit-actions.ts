@@ -5,6 +5,7 @@ export const AUDIT_ACTIONS = [
   'admin.logout',
   'participant.login',
   'participant.login_failed',
+  'participant.unlocked',
   'participant.locked',
   'participant.created',
   'participant.updated',

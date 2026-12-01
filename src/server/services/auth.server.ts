@@ -24,6 +24,8 @@ export async function verifyMemberPin(
   slug: string,
   pin: string,
   now: Date = new Date(),
+  successAction:
+    'participant.login' | 'participant.unlocked' = 'participant.login',
 ): Promise<MemberLoginResult> {
   const { participants } = await collections()
   const doc = await participants.findOne({ slug })
@@ -52,7 +54,7 @@ export async function verifyMemberPin(
       { _id: doc._id },
       { $set: { failedPinAttempts: 0, lockedUntil: null } },
     )
-    await recordAudit(actor, 'participant.login', {}, now)
+    await recordAudit(actor, successAction, {}, now)
     return {
       ok: true,
       participant: toPublic(doc),

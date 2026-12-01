@@ -313,8 +313,8 @@ export interface MemberView {
   giftDayAt: string | null
   progress: { drawn: number; total: number }
   me: PublicParticipant & { wishlist: string }
-  /** Who I'm buying for. Only ever my own assignment. */
-  giftee: Giftee | null
+  /** Whether I have a match. Who it is comes only from openMatch. */
+  hasDrawn: boolean
   /** Who's buying for me. Null until the reveal. */
   gifter: PublicParticipant | null
 }
@@ -342,9 +342,49 @@ export async function getMemberView(
       total: draw.participantIds.length,
     },
     me: { ...toPublic(me), wishlist: me.wishlist },
-    giftee: mine ? toGiftee(await findParticipant(mine.recipientId)) : null,
+    hasDrawn: mine !== undefined,
     gifter: forMe ? toPublic(await findParticipant(forMe.giverId)) : null,
   }
+}
+
+// ── Behind the PIN ──────────────────────────────────────────────────────────
+
+/** The member's own match, or null if they haven't drawn. Not PIN-checked. */
+export async function getMyGiftee(
+  participantId: string,
+  now: Date = new Date(),
+): Promise<Giftee | null> {
+  const id = new ObjectId(participantId)
+  const draw = await loadDraw(now)
+  const mine = draw.assignments.find((a) => a.giverId.equals(id))
+  return mine ? toGiftee(await findParticipant(mine.recipientId)) : null
+}
+
+export type OpenMatchOutcome =
+  | { ok: true; giftee: Giftee }
+  | { ok: false; reason: 'pin-required' | 'not-drawn' }
+
+export async function openMatch(
+  participantId: string,
+  pinFresh: boolean,
+): Promise<OpenMatchOutcome> {
+  if (!pinFresh) return { ok: false, reason: 'pin-required' }
+  const giftee = await getMyGiftee(participantId)
+  return giftee ? { ok: true, giftee } : { ok: false, reason: 'not-drawn' }
+}
+
+/**
+ * Drawing needs a recent PIN too: performPick returns an existing match, so
+ * without this it would be a way round the lock.
+ */
+export async function pickWithPin(
+  participantId: string,
+  pinFresh: boolean,
+  rng: Rng = secureRng,
+  now: Date = new Date(),
+): Promise<PickOutcome | { ok: false; reason: 'pin-required' }> {
+  if (!pinFresh) return { ok: false, reason: 'pin-required' }
+  return performPick(participantId, rng, now)
 }
 
 /** Public, signed-out info: enough for the countdown and progress, nothing more. */

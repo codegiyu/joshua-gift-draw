@@ -36,9 +36,11 @@ function shuffled(order: Array<number>): Array<number> {
 export function SlipGame({
   players,
   onDrawn,
+  onNeedPin,
 }: {
   players: Array<PublicParticipant>
-  onDrawn: (giftee: Giftee) => void
+  onDrawn: (giftee: Giftee, closesInMs: number) => void
+  onNeedPin: () => void
 }) {
   const draw = useServerFn(drawMyGiftee)
   const reduceMotion = useCalm()
@@ -87,7 +89,8 @@ export function SlipGame({
         draw(),
         wait(reduceMotion ? 300 : MIN_SUSPENSE_MS),
       ])
-      if (result.ok) onDrawn(result.giftee)
+      if (result.ok) onDrawn(result.giftee, result.closesInMs)
+      else if (result.needsPin) onNeedPin()
       else {
         setError(result.error)
         setPicked(null)

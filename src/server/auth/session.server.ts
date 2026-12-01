@@ -12,6 +12,7 @@ import {
 } from '../services/auth.server'
 import type { PublicParticipant } from '../services/participants.server'
 import { createToken, verifyToken } from './token'
+import { pinTimeLeftMs } from './pin-window'
 
 const isProd = env.NODE_ENV === 'production'
 
@@ -31,6 +32,7 @@ const baseCookie = {
 
 const nowSeconds = () => Math.floor(Date.now() / 1000)
 
+/** Called only straight after a correct PIN, which starts the PIN window. */
 export function startMemberSession(
   participantId: string,
   sessionVersion: number,
@@ -40,6 +42,7 @@ export function startMemberSession(
       kind: 'member',
       sub: participantId,
       ver: String(sessionVersion),
+      pinAt: nowSeconds(),
       exp: nowSeconds() + MEMBER_MAX_AGE_S,
     },
     env.SESSION_SECRET,
@@ -51,11 +54,23 @@ export function endMemberSession(): void {
   deleteCookie(MEMBER_COOKIE, baseCookie)
 }
 
-export async function currentMember(): Promise<PublicParticipant | null> {
+export async function currentSession(): Promise<{
+  member: PublicParticipant
+  /** Time left before the PIN must be typed again to see or draw a match. */
+  pinMsLeft: number
+} | null> {
   const token = getCookie(MEMBER_COOKIE)
   if (!token) return null
   const payload = verifyToken(token, env.SESSION_SECRET)
-  return payload ? resolveMemberSession(payload) : null
+  if (!payload) return null
+  const member = await resolveMemberSession(payload)
+  return member
+    ? { member, pinMsLeft: pinTimeLeftMs(payload.pinAt, Date.now()) }
+    : null
+}
+
+export async function currentMember(): Promise<PublicParticipant | null> {
+  return (await currentSession())?.member ?? null
 }
 
 export function startAdminSession(): void {
