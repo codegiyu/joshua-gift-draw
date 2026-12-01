@@ -33,6 +33,8 @@ import {
   resetParticipantPin,
   updateParticipant,
 } from '../services/participants.server'
+import { MAX_UPLOAD_BYTES, detectImageType } from '../uploads/image-check'
+import { deleteImage, putImage, uploadsEnabled } from '../uploads/r2.server'
 import { adminMiddleware } from './middleware'
 import { toResult } from './result'
 
@@ -84,7 +86,7 @@ export const getAdminDashboard = createServerFn({ method: 'GET' })
       listAdminParticipants(),
       getAdminDrawSummary(),
     ])
-    return { participants, draw }
+    return { participants, draw, uploadsEnabled: uploadsEnabled() }
   })
 
 /** The secret list. Each call is audited inside getMatchups. */
@@ -122,13 +124,58 @@ export const editParticipant = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
   .validator(participantFields.extend({ id: objectIdSchema }))
   .handler(async ({ data: { id, ...fields } }) =>
-    toResult(() => updateParticipant(id, fields)),
+    toResult(async () => {
+      const { participant, replacedImageUrl } = await updateParticipant(
+        id,
+        fields,
+      )
+      await deleteImage(replacedImageUrl)
+      return participant
+    }),
   )
 
 export const removeParticipant = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
   .validator(z.object({ id: objectIdSchema }))
-  .handler(async ({ data }) => toResult(() => deleteParticipant(data.id)))
+  .handler(async ({ data }) =>
+    toResult(async () => {
+      const { imageUrl } = await deleteParticipant(data.id)
+      await deleteImage(imageUrl)
+    }),
+  )
+
+/**
+ * Takes a photo (already square-cropped and resized in the browser), checks
+ * its real type and size, stores it in R2 and returns the public URL. The
+ * admin then saves that URL on the member.
+ */
+export const uploadParticipantPhoto = createServerFn({ method: 'POST' })
+  .middleware([adminMiddleware])
+  .validator((data: unknown) => {
+    if (!(data instanceof FormData)) throw new Error('Expected form data')
+    const file = data.get('photo')
+    if (!(file instanceof File)) throw new Error('Choose a photo first')
+    return file
+  })
+  .handler(async ({ data: file }) => {
+    if (!uploadsEnabled()) {
+      return { ok: false as const, error: 'Photo uploads are not set up yet.' }
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      return { ok: false as const, error: 'That photo is too large.' }
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    const type = detectImageType(bytes)
+    if (!type) {
+      return { ok: false as const, error: 'Use a JPG, PNG or WebP photo.' }
+    }
+    try {
+      return { ok: true as const, url: await putImage(bytes, type) }
+    } catch (error) {
+      console.error('[upload] failed', error)
+      return { ok: false as const, error: 'Upload failed. Please try again.' }
+    }
+  })
 
 export const resetPin = createServerFn({ method: 'POST' })
   .middleware([adminMiddleware])
