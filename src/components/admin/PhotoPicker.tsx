@@ -43,13 +43,14 @@ export function PhotoPicker({
 
   return (
     <div>
-      <span
-        id={id}
-        className="mb-1.5 block text-[13px] font-medium text-ink-soft"
-      >
+      <span id={id} className="mb-1.5 block text-sm font-medium text-moon">
         Photo
       </span>
-      <div className="flex items-center gap-3" aria-labelledby={id}>
+      <div
+        role="group"
+        aria-labelledby={id}
+        className="flex flex-wrap items-center gap-3"
+      >
         <Avatar name={name || '?'} imageUrl={value} size={56} />
         <input
           ref={inputRef}
@@ -88,7 +89,9 @@ export function PhotoPicker({
           </Button>
         ) : null}
       </div>
-      {error ? <p className="mt-1.5 text-[13px] text-wine">{error}</p> : null}
+      {error ? (
+        <p className="mt-1.5 text-[13px] text-hibiscus-soft">{error}</p>
+      ) : null}
     </div>
   )
 }

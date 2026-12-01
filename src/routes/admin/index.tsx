@@ -1,32 +1,41 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { DrawPanel } from '#/components/admin/DrawPanel'
 import { GiftDayPanel } from '#/components/admin/GiftDayPanel'
-import { MatchupsPanel } from '#/components/admin/MatchupsPanel'
-import { MembersPanel } from '#/components/admin/MembersPanel'
-import { getAdminDashboard } from '#/server/functions/admin.functions'
+import { RecentActivity } from '#/components/admin/RecentActivity'
+import { StatTiles } from '#/components/admin/StatTiles'
+import {
+  getAdminDashboard,
+  getAuditLog,
+} from '#/server/functions/admin.functions'
 
 export const Route = createFileRoute('/admin/')({
-  loader: ({ context }) => (context.adminSignedIn ? getAdminDashboard() : null),
-  component: Dashboard,
+  loader: async ({ context }) => {
+    if (!context.adminSignedIn) return null
+    const [dashboard, recent] = await Promise.all([
+      getAdminDashboard(),
+      getAuditLog({ data: { limit: 6 } }),
+    ])
+    return { ...dashboard, recent }
+  },
+  component: Overview,
 })
 
-function Dashboard() {
+function Overview() {
   const data = Route.useLoaderData()
   if (!data) return null
-  const { draw, participants, uploadsEnabled } = data
+  const { draw, participants, recent } = data
 
   return (
-    <main>
-      <DrawPanel draw={draw} memberCount={participants.length} />
-      <GiftDayPanel giftDayAt={draw.giftDayAt} />
-      <MembersPanel
-        members={participants}
-        uploadsEnabled={uploadsEnabled}
-        listLocked={draw.status !== 'setup'}
-      />
-      {draw.status !== 'setup' ? (
-        <MatchupsPanel drawn={draw.progress.drawn} />
-      ) : null}
-    </main>
+    <div className="space-y-4 lg:space-y-6">
+      <StatTiles draw={draw} members={participants} />
+      {/* The draw leads: widest column, first on mobile. */}
+      <div className="grid items-start gap-4 lg:gap-6 xl:grid-cols-[3fr_2fr]">
+        <DrawPanel draw={draw} memberCount={participants.length} />
+        <div className="space-y-4 lg:space-y-6">
+          <GiftDayPanel giftDayAt={draw.giftDayAt} />
+          <RecentActivity entries={recent} />
+        </div>
+      </div>
+    </div>
   )
 }

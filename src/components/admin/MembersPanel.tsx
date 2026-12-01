@@ -11,7 +11,7 @@ import {
   resetPin,
 } from '#/server/functions/admin.functions'
 import { MemberForm } from './MemberForm'
-import { Panel, card, useAdminAction } from './shared'
+import { card, useAdminAction } from './shared'
 import type { AdminMember } from './shared'
 
 type Mode =
@@ -54,26 +54,25 @@ export function MembersPanel({
   }
 
   return (
-    <Panel
-      title="Members"
-      description={
-        listLocked
-          ? 'The draw has started, so members can be edited but not added or removed.'
-          : `${members.length} in the draw`
-      }
-      aside={
-        !listLocked && mode.kind !== 'add' ? (
+    <div>
+      <div className="mb-4 flex min-h-11 items-center justify-between gap-4">
+        <p className="text-[15px] text-moon-soft">
+          {listLocked
+            ? 'The draw has started, so members can be edited but not added or removed.'
+            : `${members.length} in the draw`}
+        </p>
+        {!listLocked && mode.kind !== 'add' ? (
           <Button
             variant="primary"
+            className="shrink-0"
             onClick={() => setModeFresh({ kind: 'add' })}
           >
             Add member
           </Button>
-        ) : null
-      }
-    >
+        ) : null}
+      </div>
       {mode.kind === 'add' ? (
-        <div className={`${card} mb-3 p-5 sm:p-6`}>
+        <div className={`${card} mb-4 max-w-xl p-5 lg:p-6`}>
           <MemberForm
             uploadsEnabled={uploadsEnabled}
             busy={pending === 'add'}
@@ -89,19 +88,19 @@ export function MembersPanel({
 
       {members.length === 0 && mode.kind !== 'add' ? (
         <div className={`${card} p-8 text-center`}>
-          <p className="font-display text-lg font-semibold">No members yet</p>
-          <p className="mt-1 text-sm text-ink-faint">
+          <p className="font-play text-xl font-extrabold">No members yet</p>
+          <p className="mt-1 text-sm text-moon-faint">
             Add everyone taking part, with a photo and a PIN each.
           </p>
         </div>
       ) : null}
 
-      <ul className="space-y-2.5">
+      <ul className="grid items-start gap-3 lg:gap-4 xl:grid-cols-2">
         {members.map((member) => {
           const editing = mode.kind === 'edit' && mode.id === member.id
           const pinning = mode.kind === 'pin' && mode.id === member.id
           return (
-            <li key={member.id} className={`${card} p-4 sm:p-5`}>
+            <li key={member.id} className={`${card} p-4 lg:p-5`}>
               {editing ? (
                 <MemberForm
                   member={member}
@@ -130,13 +129,13 @@ export function MembersPanel({
                       <p className="flex flex-wrap items-center gap-2 text-base font-semibold">
                         {member.name}
                         {member.lockedUntil ? (
-                          <span className="rounded-full bg-twine/15 px-2 py-0.5 text-[11px] font-semibold text-[#7a5a17]">
+                          <span className="rounded-full bg-marigold/15 px-2 py-0.5 text-xs font-semibold text-marigold">
                             Locked until{' '}
                             {lockedTime.format(new Date(member.lockedUntil))}
                           </span>
                         ) : null}
                       </p>
-                      <p className="truncate text-sm text-ink-faint">
+                      <p className="truncate text-sm text-moon-faint">
                         {member.wishlist || 'No wishlist yet'}
                       </p>
                     </div>
@@ -161,7 +160,7 @@ export function MembersPanel({
                     {!listLocked ? (
                       <Button
                         variant="ghost"
-                        className="ml-auto hover:text-wine"
+                        className="ml-auto hover:text-hibiscus-soft"
                         onClick={() => {
                           clearError()
                           setRemoving(member)
@@ -251,8 +250,10 @@ export function MembersPanel({
         }}
       >
         They’ll be taken out of the draw and their photo deleted.
-        {error ? <span className="mt-2 block text-wine">{error}</span> : null}
+        {error ? (
+          <span className="mt-2 block text-hibiscus-soft">{error}</span>
+        ) : null}
       </ConfirmDialog>
-    </Panel>
+    </div>
   )
 }

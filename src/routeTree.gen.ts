@@ -15,6 +15,8 @@ import { Route as MeRouteImport } from './routes/me'
 import { Route as OgDotpngRouteImport } from './routes/og[.]png'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAuditRouteImport } from './routes/admin/audit'
+import { Route as AdminMatchupsRouteImport } from './routes/admin/matchups'
+import { Route as AdminMembersRouteImport } from './routes/admin/members'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +49,16 @@ const AdminAuditRoute = AdminAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMatchupsRoute = AdminMatchupsRouteImport.update({
+  id: '/matchups',
+  path: '/matchups',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMembersRoute = AdminMembersRouteImport.update({
+  id: '/members',
+  path: '/members',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiHealthRoute = ApiHealthRouteImport.update({
   id: '/api/health',
   path: '/api/health',
@@ -59,6 +71,8 @@ export interface FileRoutesByFullPath {
   '/me': typeof MeRoute
   '/og.png': typeof OgDotpngRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/matchups': typeof AdminMatchupsRoute
+  '/admin/members': typeof AdminMembersRoute
   '/api/health': typeof ApiHealthRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -67,6 +81,8 @@ export interface FileRoutesByTo {
   '/me': typeof MeRoute
   '/og.png': typeof OgDotpngRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/matchups': typeof AdminMatchupsRoute
+  '/admin/members': typeof AdminMembersRoute
   '/api/health': typeof ApiHealthRoute
   '/admin': typeof AdminIndexRoute
 }
@@ -77,6 +93,8 @@ export interface FileRoutesById {
   '/me': typeof MeRoute
   '/og.png': typeof OgDotpngRoute
   '/admin/audit': typeof AdminAuditRoute
+  '/admin/matchups': typeof AdminMatchupsRoute
+  '/admin/members': typeof AdminMembersRoute
   '/api/health': typeof ApiHealthRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -88,10 +106,20 @@ export interface FileRouteTypes {
     | '/me'
     | '/og.png'
     | '/admin/audit'
+    | '/admin/matchups'
+    | '/admin/members'
     | '/api/health'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/me' | '/og.png' | '/admin/audit' | '/api/health' | '/admin'
+  to:
+    | '/'
+    | '/me'
+    | '/og.png'
+    | '/admin/audit'
+    | '/admin/matchups'
+    | '/admin/members'
+    | '/api/health'
+    | '/admin'
   id:
     | '__root__'
     | '/'
@@ -99,6 +127,8 @@ export interface FileRouteTypes {
     | '/me'
     | '/og.png'
     | '/admin/audit'
+    | '/admin/matchups'
+    | '/admin/members'
     | '/api/health'
     | '/admin/'
   fileRoutesById: FileRoutesById
@@ -155,6 +185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuditRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/matchups': {
+      id: '/admin/matchups'
+      path: '/matchups'
+      fullPath: '/admin/matchups'
+      preLoaderRoute: typeof AdminMatchupsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/members': {
+      id: '/admin/members'
+      path: '/members'
+      fullPath: '/admin/members'
+      preLoaderRoute: typeof AdminMembersRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/health': {
       id: '/api/health'
       path: '/api/health'
@@ -167,11 +211,15 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAuditRoute: typeof AdminAuditRoute
+  AdminMatchupsRoute: typeof AdminMatchupsRoute
+  AdminMembersRoute: typeof AdminMembersRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAuditRoute: AdminAuditRoute,
+  AdminMatchupsRoute: AdminMatchupsRoute,
+  AdminMembersRoute: AdminMembersRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 

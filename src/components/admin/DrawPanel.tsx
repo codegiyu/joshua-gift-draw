@@ -23,10 +23,10 @@ const statusLabel: Record<DrawSummary['status'], string> = {
 }
 
 const statusTone: Record<DrawSummary['status'], string> = {
-  setup: 'bg-well text-ink-soft',
-  open: 'bg-ribbon/10 text-ribbon',
-  closed: 'bg-pine/10 text-pine',
-  revealed: 'bg-twine/15 text-[#7a5a17]',
+  setup: 'bg-white/10 text-moon-soft',
+  open: 'bg-marigold/15 text-marigold',
+  closed: 'bg-leaf/15 text-leaf',
+  revealed: 'bg-hibiscus/15 text-hibiscus-soft',
 }
 
 export function DrawPanel({
@@ -69,25 +69,28 @@ export function DrawPanel({
   const closeDialog = () => setConfirm(null)
 
   return (
-    <div className={`${card} p-5 sm:p-6`}>
+    <section aria-label="The draw" className={`${card} p-5 lg:p-8`}>
       <div className="flex items-center justify-between gap-3">
+        <h2 className="font-play text-xl font-extrabold tracking-tight">
+          The draw
+        </h2>
         <span
-          className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusTone[draw.status]}`}
+          className={`rounded-full px-3 py-1 text-[13px] font-semibold ${statusTone[draw.status]}`}
         >
           {statusLabel[draw.status]}
         </span>
       </div>
 
-      <p className="mt-4 font-display text-[28px] leading-tight font-semibold tracking-tight tabular-nums">
+      <p className="mt-6 font-play text-[36px] leading-[1.05] font-extrabold tracking-tight tabular-nums lg:text-[48px]">
         {headline}
       </p>
-      <p className="mt-1 text-[15px] text-ink-soft">{subline}</p>
+      <p className="mt-3 text-base text-moon-soft">{subline}</p>
 
-      <div className="mt-5">
+      <div className="mt-7">
         <SlipRow total={slips} drawn={draw.status === 'setup' ? 0 : drawn} />
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-8 flex flex-wrap gap-3">
         {draw.status === 'setup' ? (
           <Button
             variant="primary"
@@ -133,13 +136,13 @@ export function DrawPanel({
 
       {draw.status !== 'setup' ? (
         <details className="group mt-6 border-t border-line pt-4">
-          <summary className="cursor-pointer list-none text-sm font-medium text-ink-faint transition-colors hover:text-wine">
+          <summary className="cursor-pointer list-none py-1 text-sm font-medium text-moon-faint transition-colors hover:text-hibiscus-soft">
             <span className="inline-block transition-transform duration-150 group-open:rotate-90">
               ›
             </span>{' '}
             Start over
           </summary>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-2 text-sm text-moon-soft">
             Clears every pick and unlocks the member list. Members will draw
             again from scratch. The gift day is kept.
           </p>
@@ -199,6 +202,6 @@ export function DrawPanel({
         All {drawn} {drawn === 1 ? 'pick' : 'picks'} will be deleted. This can’t
         be undone.
       </ConfirmDialog>
-    </div>
+    </section>
   )
 }

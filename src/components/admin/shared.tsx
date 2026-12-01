@@ -42,6 +42,9 @@ export function useAdminAction() {
   return { run, pending, error, clearError: () => setError(null) }
 }
 
+export const card = 'rounded-2xl bg-night-2 shadow-panel'
+
+/** A titled panel: the dashboard's one container. */
 export function Panel({
   title,
   description,
@@ -54,14 +57,14 @@ export function Panel({
   children: ReactNode
 }) {
   return (
-    <section className="mt-10 first:mt-0">
-      <div className="mb-3 flex items-end justify-between gap-4">
+    <section className={`${card} p-5 lg:p-6`}>
+      <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl font-semibold tracking-tight">
+          <h2 className="font-play text-xl font-extrabold tracking-tight">
             {title}
           </h2>
           {description ? (
-            <p className="mt-0.5 text-sm text-ink-faint">{description}</p>
+            <p className="mt-1 text-sm text-moon-faint">{description}</p>
           ) : null}
         </div>
         {aside}
@@ -70,5 +73,3 @@ export function Panel({
     </section>
   )
 }
-
-export const card = 'rounded-[14px] bg-card shadow-paper'

@@ -2,11 +2,13 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
+import { AuditList } from '#/components/admin/AuditList'
+import type { Entry } from '#/components/admin/AuditList'
 import { card } from '#/components/admin/shared'
 import { Button } from '#/components/ui/Button'
 import { pageTitle } from '#/lib/site'
-import { AUDIT_FILTERS, describeAudit } from '#/lib/audit-describe'
-import type { AuditFilter, AuditTone } from '#/lib/audit-describe'
+import { AUDIT_FILTERS } from '#/lib/audit-describe'
+import type { AuditFilter } from '#/lib/audit-describe'
 import { getAuditLog } from '#/server/functions/admin.functions'
 
 const PAGE = 50
@@ -31,26 +33,11 @@ export const Route = createFileRoute('/admin/audit')({
   component: AuditPage,
 })
 
-type Entry = NonNullable<Awaited<ReturnType<typeof getAuditLog>>>[number]
-
-const markerTone: Record<AuditTone, string> = {
-  neutral: 'bg-ink-ghost',
-  good: 'bg-pine',
-  warn: 'bg-twine',
-  alert: 'bg-ribbon',
-}
-
 const dayFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Africa/Lagos',
   weekday: 'long',
   day: 'numeric',
   month: 'long',
-})
-const timeFormat = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Africa/Lagos',
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
 })
 
 /** Groups consecutive entries by Lagos calendar day. */
@@ -80,69 +67,43 @@ function AuditPage() {
   }, [first])
 
   return (
-    <main>
-      <div
-        className="mb-4 flex flex-wrap gap-1.5"
-        role="tablist"
-        aria-label="Filter"
-      >
-        {(Object.keys(AUDIT_FILTERS) as Array<AuditFilter>).map((key) => (
-          <Link
-            key={key}
-            to="/admin/audit"
-            search={{ filter: key }}
-            role="tab"
-            aria-selected={filter === key}
-            className={`rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors ${
-              filter === key
-                ? 'bg-ink text-card'
-                : 'bg-card text-ink-soft shadow-paper hover:text-ink'
-            }`}
-          >
-            {AUDIT_FILTERS[key].label}
-          </Link>
-        ))}
-      </div>
+    <div className="max-w-3xl">
+      <nav aria-label="Filter activity" className="mb-4">
+        <ul className="flex flex-wrap gap-2">
+          {(Object.keys(AUDIT_FILTERS) as Array<AuditFilter>).map((key) => (
+            <li key={key}>
+              <Link
+                to="/admin/audit"
+                search={{ filter: key }}
+                aria-current={filter === key ? 'true' : undefined}
+                className={`inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold transition-colors ${
+                  filter === key
+                    ? 'bg-moon text-night'
+                    : 'bg-white/8 text-moon-soft hover:bg-white/14 hover:text-moon'
+                }`}
+              >
+                {AUDIT_FILTERS[key].label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {entries.length === 0 ? (
         <div className={`${card} p-8 text-center`}>
-          <p className="font-display text-lg font-semibold">Nothing here yet</p>
-          <p className="mt-1 text-sm text-ink-faint">
+          <p className="font-play text-xl font-extrabold">Nothing here yet</p>
+          <p className="mt-1 text-sm text-moon-faint">
             Activity shows up as it happens.
           </p>
         </div>
       ) : (
-        <div className={`${card} p-5 sm:p-6`}>
+        <div className={`${card} p-5 lg:p-6`}>
           {byDay(entries).map((group) => (
             <section key={group.day} className="mt-6 first:mt-0">
-              <h2 className="mb-2 text-[11px] font-semibold tracking-[0.14em] text-ink-faint uppercase">
+              <h2 className="mb-1 font-play text-lg font-extrabold">
                 {group.day}
               </h2>
-              <ol className="relative">
-                {group.entries.map((entry) => {
-                  const { text, tone } = describeAudit(entry)
-                  return (
-                    <li
-                      key={entry.id}
-                      className="flex items-baseline gap-3 py-1.5"
-                    >
-                      <span
-                        aria-hidden
-                        className={`relative top-[-1px] size-2 shrink-0 rounded-full ${markerTone[tone]}`}
-                      />
-                      <span className="flex-1 text-[15px] text-ink">
-                        {text}
-                      </span>
-                      <time
-                        dateTime={entry.at}
-                        className="shrink-0 text-[13px] text-ink-faint tabular-nums"
-                      >
-                        {timeFormat.format(new Date(entry.at))}
-                      </time>
-                    </li>
-                  )
-                })}
-              </ol>
+              <AuditList entries={group.entries} />
             </section>
           ))}
 
@@ -175,12 +136,12 @@ function AuditPage() {
                 Load older
               </Button>
               {error ? (
-                <p className="mt-2 text-[13px] text-wine">{error}</p>
+                <p className="mt-2 text-[13px] text-hibiscus-soft">{error}</p>
               ) : null}
             </div>
           ) : null}
         </div>
       )}
-    </main>
+    </div>
   )
 }
