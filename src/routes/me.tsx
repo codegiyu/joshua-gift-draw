@@ -1,4 +1,9 @@
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import {
+  Link,
+  createFileRoute,
+  redirect,
+  useRouter,
+} from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { useCallback, useState } from 'react'
 import { Countdown } from '#/components/member/Countdown'
@@ -12,6 +17,7 @@ import { WishlistEditor } from '#/components/member/WishlistEditor'
 import type { MyView } from '#/components/member/types'
 import { Avatar } from '#/components/ui/Avatar'
 import { Button } from '#/components/ui/Button'
+import { Icon } from '#/components/ui/Icon'
 import { pageTitle } from '#/lib/site'
 import { getMyView, signOutMember } from '#/server/functions/member.functions'
 
@@ -55,6 +61,15 @@ function MemberHome() {
       <main>
         <header className="mx-auto flex max-w-xl items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
+            {/* ?home keeps the homepage from bouncing signed-in members back. */}
+            <Link
+              to="/"
+              search={{ home: true }}
+              aria-label="Home"
+              className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/8 text-moon shadow-[inset_0_0_0_1px_rgb(255_255_255/0.14)] transition-colors hover:bg-white/14"
+            >
+              <Icon name="home" />
+            </Link>
             <Avatar
               gender={view.me.gender}
               imageUrl={view.me.imageUrl}
